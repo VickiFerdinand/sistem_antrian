@@ -1,0 +1,3150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeatWise</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3.3 CSS & Bootstrap Icons 1.11.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-canvas: #F6F7F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+
+      --cobalt-primary: #1E40AF;
+      --cobalt-hover: #1E3A8A;
+      --cobalt-soft: #EFF6FF;
+      --cobalt-border: #93C5FD;
+
+      --amber-ink: #B45309;
+      --amber-bg: #FEF3C7;
+      --amber-border: #F59E0B;
+
+      --emerald-ink: #047857;
+      --emerald-bg: #D1FAE5;
+      --emerald-border: #10B981;
+
+      --slate-occ-ink: #475569;
+      --slate-occ-bg: #F1F5F9;
+      --slate-occ-border: #CBD5E1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Top Header Bar */
+    .app-navbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .brand-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--cobalt-primary);
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+
+    /* Structural Utility Card */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+    }
+
+    .surface-card-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .surface-card-body {
+      padding: 18px;
+    }
+
+    /* Whiteboard Orientation Strip */
+    .lecturer-board-bar {
+      background-color: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+    }
+
+    .lecturer-board-bar::after {
+      content: '';
+      display: block;
+      width: 38%;
+      height: 3px;
+      background-color: var(--cobalt-primary);
+      border-radius: 2px;
+      margin: 6px auto 0 auto;
+    }
+
+    /* Filter Pills */
+    .filter-pills-wrap {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill-btn {
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill-btn:hover {
+      border-color: var(--cobalt-primary);
+      color: var(--cobalt-primary);
+    }
+
+    .filter-pill-btn.active {
+      background-color: var(--cobalt-primary);
+      border-color: var(--cobalt-primary);
+      color: #FFFFFF;
+    }
+
+    /* Inline Seat Move Confirmation Banner */
+    .move-confirm-banner {
+      background-color: var(--cobalt-soft);
+      border: 1.5px solid var(--cobalt-primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    /* 6x7 Seat Matrix Grid */
+    .seat-matrix-viewport {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .seat-matrix-inner {
+      min-width: 680px;
+    }
+
+    .matrix-col-headers,
+    .matrix-seat-row {
+      display: grid;
+      grid-template-columns: 54px repeat(3, minmax(0, 1fr)) 40px repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .matrix-col-headers {
+      margin-bottom: 8px;
+    }
+
+    .matrix-seat-row {
+      margin-bottom: 8px;
+    }
+
+    .col-header-cell {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 2px 0;
+    }
+
+    .col-outlet-tag {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--amber-ink);
+    }
+
+    .row-label-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      user-select: none;
+    }
+
+    .ac-zone-pill {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.58rem;
+      font-weight: 700;
+      background-color: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      border-radius: 4px;
+      padding: 1px 4px;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .aisle-spacer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .aisle-vertical-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    /* Interactive Tactile Seat Tile (Shows Code, Status Badge, Occupant Name & "Kamu") */
+    .seat-card-btn {
+      position: relative;
+      min-height: 76px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 6px 6px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, opacity 0.15s ease;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .seat-card-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .seat-card-btn:active {
+      transform: translateY(0);
+    }
+
+    .seat-card-btn.filtered-out {
+      opacity: 0.22;
+    }
+
+    /* Seat Top Row: Code + Outlet Icon */
+    .seat-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 2px;
+    }
+
+    .seat-code-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .seat-outlet-badge {
+      font-size: 0.68rem;
+      color: var(--amber-ink);
+      line-height: 1;
+    }
+
+    /* Seat Middle: Status Micro-Badge */
+    .seat-status-pill {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.25;
+      width: fit-content;
+    }
+
+    /* Seat Bottom: Occupant Display Name + "Kamu" Tag */
+    .seat-occupant-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .seat-occupant-name {
+      font-size: 0.67rem;
+      font-weight: 600;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .seat-you-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.56rem;
+      font-weight: 700;
+      background-color: var(--cobalt-primary);
+      color: #FFFFFF;
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* STATE 1: Available (Kosong) */
+    .seat-card-btn.status-available {
+      background-color: var(--bg-surface);
+      border-color: #94A3B8;
+      color: var(--ink-primary);
+    }
+
+    .seat-card-btn.status-available:hover {
+      border-color: var(--cobalt-primary);
+      background-color: var(--cobalt-soft);
+    }
+
+    .seat-card-btn.status-available .seat-status-pill {
+      background-color: #ECFDF5;
+      color: var(--emerald-ink);
+      border: 1px solid #A7F3D0;
+    }
+
+    .seat-card-btn.status-available .seat-occupant-name {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* STATE 2: Locked Row A Priority (for Reguler tier) */
+    .seat-card-btn.status-locked-plus {
+      background-color: #F8FAFC;
+      border: 1.5px dashed #94A3B8;
+      color: var(--ink-secondary);
+    }
+
+    .seat-card-btn.status-locked-plus .seat-status-pill {
+      background-color: var(--cobalt-soft);
+      color: var(--cobalt-primary);
+      border: 1px solid var(--cobalt-border);
+    }
+
+    .seat-card-btn.status-locked-plus .seat-occupant-name {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* STATE 3: Booked (Menunggu Check-in) — Warm Amber */
+    .seat-card-btn.status-booked {
+      background-color: var(--amber-bg);
+      border: 1.5px solid var(--amber-ink);
+      color: var(--amber-ink);
+    }
+
+    .seat-card-btn.status-booked .seat-status-pill {
+      background-color: #FDE68A;
+      color: #78350F;
+      border: 1px solid #F59E0B;
+    }
+
+    /* STATE 4: Occupied / Checked-in by Current User — Emerald */
+    .seat-card-btn.status-occupied-self {
+      background-color: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-ink);
+      color: var(--emerald-ink);
+    }
+
+    .seat-card-btn.status-occupied-self .seat-status-pill {
+      background-color: #A7F3D0;
+      color: #064E3B;
+      border: 1px solid #10B981;
+    }
+
+    /* STATE 5: Booked or Occupied by Other Students — Neutral Slate */
+    .seat-card-btn.status-other-student {
+      background-color: var(--slate-occ-bg);
+      border: 1.5px solid var(--slate-occ-border);
+      color: var(--slate-occ-ink);
+    }
+
+    .seat-card-btn.status-other-student .seat-status-pill {
+      background-color: #E2E8F0;
+      color: #334155;
+    }
+
+    /* STATE 6: In-Flight Mutex Lock Verification Window (~250ms) */
+    .seat-card-btn.status-verifying {
+      background-color: var(--cobalt-soft);
+      border: 2px solid var(--cobalt-primary);
+      color: var(--cobalt-primary);
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.18);
+    }
+
+    .seat-card-btn.status-verifying .seat-status-pill {
+      background-color: var(--cobalt-primary);
+      color: #FFFFFF;
+    }
+
+    /* Chatbot Seat Highlight Animation */
+    .seat-card-btn.seat-highlight-flash {
+      outline: 3px solid var(--cobalt-primary);
+      outline-offset: 2px;
+      animation: seatPulseRing 0.9s ease-in-out 2;
+    }
+
+    @keyframes seatPulseRing {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Legend Swatch */
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Campus Cobalt Button */
+    .btn-cobalt {
+      background-color: var(--cobalt-primary);
+      border-color: var(--cobalt-primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-cobalt:hover,
+    .btn-cobalt:focus {
+      background-color: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-cobalt:disabled {
+      background-color: #93C5FD;
+      border-color: #93C5FD;
+      color: #FFFFFF;
+    }
+
+    /* Concurrency Log Console */
+    .concurrency-log-box {
+      background-color: #0F172A;
+      color: #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      max-height: 175px;
+      overflow-y: auto;
+    }
+
+    .log-entry-win {
+      color: #34D399;
+    }
+
+    .log-entry-conflict {
+      color: #FBBF24;
+    }
+
+    .log-entry-lock {
+      color: #93C5FD;
+    }
+
+    /* Canteen Promo Banner (Reguler Tier Only) */
+    .canteen-promo-box {
+      background-color: #FFFBEB;
+      border: 1px solid #F59E0B;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    /* Login Backdrop Overlay */
+    .login-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(3px);
+      z-index: 1080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .login-modal-panel {
+      width: 100%;
+      max-width: 490px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+    }
+
+    .demo-account-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .demo-account-btn {
+      text-align: left;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-canvas);
+      border-radius: 9px;
+      padding: 8px 10px;
+      transition: all 0.14s ease;
+      cursor: pointer;
+    }
+
+    .demo-account-btn:hover {
+      border-color: var(--cobalt-primary);
+      background-color: var(--cobalt-soft);
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background-color: #ECFDF5;
+      color: var(--emerald-ink);
+      border: 1px solid #A7F3D0;
+    }
+
+    .sync-status-pill.cloud-active {
+      background-color: var(--cobalt-soft);
+      color: var(--cobalt-primary);
+      border-color: var(--cobalt-border);
+    }
+
+    /* Floating Live Chatbot */
+    .chatbot-launcher {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1040;
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .chatbot-launcher:hover {
+      transform: translateY(-2px);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10B981;
+      display: inline-block;
+    }
+
+    .chatbot-panel {
+      position: fixed;
+      bottom: 78px;
+      right: 20px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      z-index: 1045;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chatbot-panel.open {
+      display: flex;
+    }
+
+    .chatbot-history {
+      height: 290px;
+      overflow-y: auto;
+      padding: 14px;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      line-height: 1.48;
+    }
+
+    .chat-bubble.bot {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.user {
+      background-color: var(--cobalt-primary);
+      color: #FFFFFF;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-presets-wrap {
+      padding: 8px 12px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chat-preset-btn {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .chat-preset-btn:hover {
+      background-color: var(--cobalt-soft);
+      border-color: var(--cobalt-primary);
+      color: var(--cobalt-primary);
+    }
+
+    .chat-book-seat-btn {
+      display: inline-block;
+      margin-top: 6px;
+      margin-right: 5px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--cobalt-primary);
+      background-color: var(--cobalt-soft);
+      color: var(--cobalt-primary);
+      cursor: pointer;
+    }
+
+    .chat-book-seat-btn:hover {
+      background-color: var(--cobalt-primary);
+      color: #FFFFFF;
+    }
+
+    /* Toast Alerts */
+    .toast-stack {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      z-index: 1090;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+
+    .toast-card {
+      background-color: var(--ink-primary);
+      color: #FFFFFF;
+      border-left: 4px solid var(--cobalt-primary);
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      line-height: 1.4;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      animation: slideInRight 0.18s ease;
+    }
+
+    .toast-card.toast-conflict {
+      background-color: #7F1D1D;
+      border-left-color: #F87171;
+    }
+
+    .toast-card.toast-warning {
+      border-left-color: #F59E0B;
+    }
+
+    .toast-card.toast-success {
+      border-left-color: #10B981;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TAB-ISOLATED CAMPUS LOGIN OVERLAY (sessionStorage: seatwise_tab_user) -->
+  <!-- ===================================================================== -->
+  <div id="loginOverlay" class="login-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalHeading">
+    <div class="login-modal-panel">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="brand-monogram">SW</span>
+          <div>
+            <div class="fw-bold" style="font-size: 1.05rem;">SeatWise</div>
+            <div class="text-muted" style="font-size: 0.76rem;">Ruang Kuliah B.302 — Kampus TSM (42 Kursi Kosong)</div>
+          </div>
+        </div>
+        <button type="button" id="closeLoginOverlayBtn" class="btn btn-sm btn-outline-secondary d-none">
+          Batal
+        </button>
+      </div>
+
+      <h1 id="loginModalHeading" class="h5 fw-bold mb-1">Masuk Sesi Mahasiswa (Per Tab)</h1>
+      <p class="text-muted mb-3" style="font-size: 0.82rem;">
+        Sesi disimpan per tab (<code class="font-mono">sessionStorage</code>). Buka tab baru dan pilih akun berbeda untuk menguji rebutan kursi multi-user secara nyata.
+      </p>
+
+      <form id="campusLoginForm" novalidate>
+        <div class="mb-2">
+          <label for="loginNameInput" class="form-label fw-semibold mb-1" style="font-size: 0.82rem;">
+            Nama Lengkap Mahasiswa <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            id="loginNameInput"
+            placeholder="Contoh: Ahmad Suahmad"
+            style="font-size: 0.86rem;"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="loginEmailInput" class="form-label fw-semibold mb-1" style="font-size: 0.82rem;">
+            Email Kampus <span class="text-danger">*</span>
+          </label>
+          <input
+            type="email"
+            class="form-control font-mono"
+            id="loginEmailInput"
+            placeholder="vicko.ferdinand@tsm.ac.id"
+            style="font-size: 0.84rem;"
+            required
+          />
+          <div id="loginEmailError" class="text-danger mt-1 d-none" style="font-size: 0.76rem;">
+            Masukkan email kampus yang valid dan berakhiran <strong>.ac.id</strong> (contoh: vicko.ferdinand@tsm.ac.id).
+          </div>
+        </div>
+
+        <div class="d-grid mb-3">
+          <button type="submit" class="btn btn-cobalt py-2">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk ke Ruang B.302
+          </button>
+        </div>
+
+        <div class="border-top pt-3">
+          <div class="text-muted fw-semibold mb-2" style="font-size: 0.76rem;">
+            <i class="bi bi-people-fill text-primary me-1"></i>Akun Uji Coba Cepat Multi-User (1-Klik untuk Tab Ini):
+          </div>
+          <div class="demo-account-grid">
+            <button type="button" class="demo-account-btn quick-demo-account" data-name="Vicko Ferdinand" data-email="vicko.ferdinand@tsm.ac.id">
+              <div class="fw-bold" style="font-size: 0.8rem;">Vicko Ferdinand</div>
+              <div class="text-muted font-mono" style="font-size: 0.67rem;">vicko.ferdinand@tsm.ac.id</div>
+            </button>
+            <button type="button" class="demo-account-btn quick-demo-account" data-name="Nathan Pratama" data-email="nathan.pratama@tsm.ac.id">
+              <div class="fw-bold" style="font-size: 0.8rem;">Nathan Pratama</div>
+              <div class="text-muted font-mono" style="font-size: 0.67rem;">nathan.pratama@tsm.ac.id</div>
+            </button>
+            <button type="button" class="demo-account-btn quick-demo-account" data-name="Ciel Wijaya" data-email="ciel.wijaya@tsm.ac.id">
+              <div class="fw-bold" style="font-size: 0.8rem;">Ciel Wijaya</div>
+              <div class="text-muted font-mono" style="font-size: 0.67rem;">ciel.wijaya@tsm.ac.id</div>
+            </button>
+            <button type="button" class="demo-account-btn quick-demo-account" data-name="Dimas Saputra" data-email="dimas.saputra@tsm.ac.id">
+              <div class="fw-bold" style="font-size: 0.8rem;">Dimas Saputra</div>
+              <div class="text-muted font-mono" style="font-size: 0.67rem;">dimas.saputra@tsm.ac.id</div>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="app-navbar py-2 px-3 px-md-4">
+    <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <!-- Left: Brand & Classroom Identity -->
+      <div class="d-flex align-items-center gap-2">
+        <span class="brand-monogram">SW</span>
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="fw-bold" style="font-size: 1.05rem;">SeatWise</span>
+            <span class="badge bg-light text-dark border font-mono" style="font-size: 0.72rem;">
+              Ruang Kuliah B.302 — Kampus TSM
+            </span>
+            <span id="navSyncStatusPill" class="sync-status-pill" title="Status sinkronisasi antar-tab">
+              <span class="live-dot"></span>
+              <span id="navSyncStatusLabel">Sync Multi-Tab Aktif</span>
+            </span>
+          </div>
+          <div class="text-muted" style="font-size: 0.74rem;">
+            42 Kursi (6×7) • Real-Time Multi-User &amp; Proteksi Race Condition 3-Lapis
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Multi-User Guide, Reset Room, Plan, Account Switcher & Logout -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-primary rounded-3 fw-semibold"
+          style="font-size: 0.78rem;"
+          data-bs-toggle="modal"
+          data-bs-target="#multiUserSyncModal"
+        >
+          <i class="bi bi-diagram-3-fill me-1"></i>Info Uji Coba &amp; Sync
+        </button>
+
+        <button
+          type="button"
+          id="resetClassroomToolbarBtn"
+          class="btn btn-sm btn-outline-warning text-dark rounded-3 fw-semibold"
+          style="font-size: 0.78rem;"
+        >
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Kelas (Kosongkan Semua)
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-dark rounded-3 d-flex align-items-center gap-2"
+          data-bs-toggle="modal"
+          data-bs-target="#subscriptionModal"
+        >
+          <i id="navPlanIcon" class="bi bi-award text-secondary"></i>
+          <span id="navPlanBadgeText" class="fw-semibold" style="font-size: 0.78rem;">Reguler</span>
+        </button>
+
+        <div class="d-flex align-items-center gap-2 px-2 py-1 rounded-3 border bg-light">
+          <i class="bi bi-person-badge text-primary"></i>
+          <div class="lh-1">
+            <div id="navUserName" class="fw-bold" style="font-size: 0.79rem;">Vicko Ferdinand</div>
+            <div id="navUserEmail" class="text-muted font-mono" style="font-size: 0.68rem;">vicko.ferdinand@tsm.ac.id</div>
+          </div>
+        </div>
+
+        <button type="button" id="switchAccountBtn" class="btn btn-sm btn-outline-secondary rounded-3 fw-semibold" style="font-size: 0.78rem;">
+          <i class="bi bi-person-plus-fill me-1"></i>Ganti Akun Tab
+        </button>
+
+        <button type="button" id="logoutBtn" class="btn btn-sm btn-outline-danger rounded-3 fw-semibold" style="font-size: 0.78rem;">
+          <i class="bi bi-box-arrow-right me-1"></i>Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION WORKSPACE                                            -->
+  <!-- ===================================================================== -->
+  <main class="container-xl mt-3 mt-md-4">
+    <div class="row g-3 align-items-start">
+
+      <!-- ================================================================= -->
+      <!-- LEFT COLUMN (7/12): 6x7 CLASSROOM SEAT MAP (42 SEATS)             -->
+      <!-- ================================================================= -->
+      <div class="col-lg-7 col-xl-8">
+        <div class="surface-card">
+          <div class="surface-card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h6 fw-bold mb-0">Denah Kursi Ruang Kuliah B.302</h2>
+                <span id="availableCounterBadge" class="badge font-mono" style="background-color: var(--emerald-bg); color: var(--emerald-ink); border: 1px solid var(--emerald-border);">
+                  42 / 42 Kosong
+                </span>
+              </div>
+              <p class="text-muted mb-0 mt-1" style="font-size: 0.78rem;">
+                Semua kursi siap dipesan. Klik langsung pada kursi kosong untuk booking atas nama Anda.
+              </p>
+            </div>
+
+            <!-- Quick Filter Pills -->
+            <div class="filter-pills-wrap" role="group" aria-label="Filter Kursi">
+              <button type="button" id="filterAllBtn" class="filter-pill-btn active" data-filter="all">Semua (42)</button>
+              <button type="button" id="filterAvailableBtn" class="filter-pill-btn" data-filter="available">Kosong</button>
+              <button type="button" id="filterOutletBtn" class="filter-pill-btn" data-filter="outlet">Ada Stopkontak</button>
+            </div>
+          </div>
+
+          <div class="surface-card-body">
+            <!-- Inline Reset Classroom Confirmation Banner (Zero window.confirm) -->
+            <div id="resetConfirmBanner" class="move-confirm-banner d-none" style="background-color: #FFFBEB; border-color: var(--amber-border);">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div style="font-size: 0.83rem; color: #78350F;">
+                  <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                  <strong>Kosongkan semua 42 kursi?</strong> Seluruh status reservasi dan check-in di semua tab akan di-reset menjadi <strong>KOSONG</strong>.
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" id="confirmResetClassBtn" class="btn btn-sm btn-warning text-dark fw-semibold">
+                    Ya, Kosongkan Semua
+                  </button>
+                  <button type="button" id="cancelResetClassBtn" class="btn btn-sm btn-outline-secondary">
+                    Batal
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Move-Seat Confirmation Prompt (Replaces window.confirm) -->
+            <div id="moveSeatPromptBox" class="move-confirm-banner d-none">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div style="font-size: 0.83rem;">
+                  <i class="bi bi-arrow-left-right text-primary me-1"></i>
+                  <span id="moveSeatPromptText">Anda sudah memegang kursi C7. Pindahkan ke D1?</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" id="confirmMoveSeatBtn" class="btn btn-sm btn-cobalt">
+                    Ya, Pindahkan Kursi
+                  </button>
+                  <button type="button" id="cancelMoveSeatBtn" class="btn btn-sm btn-outline-secondary">
+                    Batal
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Front of Class Orientation -->
+            <div class="lecturer-board-bar mb-3">
+              PAPAN TULIS &amp; MEJA DOSEN (DEPAN KELAS)
+            </div>
+
+            <!-- 6x7 Seat Matrix -->
+            <div class="seat-matrix-viewport">
+              <div class="seat-matrix-inner">
+                <!-- Column Headers (1..3 | Aisle | 4..7) -->
+                <div class="matrix-col-headers">
+                  <div></div>
+                  <div class="col-header-cell">
+                    1 <span class="col-outlet-tag"><i class="bi bi-plug-fill"></i> Colokan</span>
+                  </div>
+                  <div class="col-header-cell">2</div>
+                  <div class="col-header-cell">3</div>
+                  <div></div>
+                  <div class="col-header-cell">4</div>
+                  <div class="col-header-cell">5</div>
+                  <div class="col-header-cell">6</div>
+                  <div class="col-header-cell">
+                    7 <span class="col-outlet-tag"><i class="bi bi-plug-fill"></i> Colokan</span>
+                  </div>
+                </div>
+
+                <!-- Dynamic 6x7 Seat Grid Mount -->
+                <div id="seatGridContainer"></div>
+              </div>
+            </div>
+
+            <!-- Status Legend -->
+            <div class="border-top pt-3 mt-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.77rem;">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <span>
+                  <span class="legend-swatch me-1" style="background-color: var(--bg-surface); border: 1.5px solid #94A3B8;"></span>
+                  Kosong
+                </span>
+                <span>
+                  <span class="legend-swatch me-1" style="background-color: var(--amber-bg); border: 1.5px solid var(--amber-ink);"></span>
+                  Booked (Menunggu Check-in)
+                </span>
+                <span>
+                  <span class="legend-swatch me-1" style="background-color: var(--emerald-bg); border: 1.5px solid var(--emerald-ink);"></span>
+                  Terisi / Checked-in (Kamu)
+                </span>
+                <span>
+                  <span class="legend-swatch me-1" style="background-color: var(--slate-occ-bg); border: 1.5px solid var(--slate-occ-border);"></span>
+                  Terisi / Booked Mahasiswa Lain
+                </span>
+                <span>
+                  <span class="legend-swatch me-1" style="background-color: #F8FAFC; border: 1.5px dashed #94A3B8;"></span>
+                  Baris A (Prioritas Plus)
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT COLUMN (5/12): ACTIVE TICKET, RACE CONDITION TESTER & PLAN  -->
+      <!-- ================================================================= -->
+      <div class="col-lg-5 col-xl-4 d-flex flex-column gap-3">
+
+        <!-- A. ACTIVE RESERVATION TICKET PANEL -->
+        <div class="surface-card" id="activeTicketCard">
+          <div class="surface-card-header d-flex align-items-center justify-content-between" id="activeTicketHeader">
+            <div class="d-flex align-items-center gap-2">
+              <i id="activeTicketIcon" class="bi bi-ticket-perforated text-primary"></i>
+              <span id="activeTicketTitle" class="fw-bold" style="font-size: 0.89rem;">Tiket Reservasi Aktif</span>
+            </div>
+            <span id="activeTicketStatusPill" class="badge bg-secondary font-mono" style="font-size: 0.71rem;">BELUM ADA KURSI</span>
+          </div>
+
+          <div class="surface-card-body">
+            <!-- Empty Ticket Placeholder -->
+            <div id="emptyTicketState" class="text-center py-3 text-muted" style="font-size: 0.83rem;">
+              <i class="bi bi-hand-index-thumb d-block fs-4 mb-1 text-primary"></i>
+              Anda belum mengecup kursi. Klik salah satu kursi <strong>KOSONG</strong> di denah Ruang B.302 untuk langsung memesan atas nama Anda.
+            </div>
+
+            <!-- Populated Active Ticket -->
+            <div id="populatedTicketState" class="d-none">
+              <div class="d-flex align-items-start justify-content-between mb-3">
+                <div>
+                  <div class="text-muted" style="font-size: 0.74rem;">Kursi Anda</div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span id="ticketSeatCode" class="font-mono fw-bold" style="font-size: 1.85rem; line-height: 1.1;">C7</span>
+                    <span class="badge font-mono" style="background-color: var(--cobalt-primary); color: #FFFFFF;">Kamu</span>
+                  </div>
+                  <div id="ticketHolderName" class="fw-semibold mt-1" style="font-size: 0.82rem;">Nadia Putri</div>
+                </div>
+                <div class="text-end">
+                  <div class="text-muted" style="font-size: 0.74rem;">Versi Data</div>
+                  <span id="ticketSeatVersion" class="badge bg-light text-dark border font-mono">v2</span>
+                  <div id="ticketFacilityBadges" class="mt-2 d-flex flex-column align-items-end gap-1"></div>
+                </div>
+              </div>
+
+              <!-- Countdown Timer Box (When status === 'booked') -->
+              <div id="ticketTimerBox" class="p-3 rounded-3 border text-center mb-3" style="background-color: var(--amber-bg); border-color: var(--amber-border) !important;">
+                <div class="fw-bold" style="font-size: 0.72rem; color: var(--amber-ink); letter-spacing: 0.04em;">
+                  MENUNGGU KONFIRMASI DUDUK (ANTI-NITIP TAS)
+                </div>
+                <div id="ticketCountdownText" class="font-mono fw-bold my-1" style="font-size: 2rem; line-height: 1.1; color: var(--amber-ink);">
+                  10:00
+                </div>
+                <div style="font-size: 0.74rem; color: #78350F;">
+                  Kursi otomatis dilepas kembali jika tidak check-in sebelum waktu habis.
+                </div>
+              </div>
+
+              <!-- Checked-in Confirmed Box (When status === 'occupied') -->
+              <div id="ticketCheckedInBox" class="p-3 rounded-3 border text-center mb-3 d-none" style="background-color: var(--emerald-bg); border-color: var(--emerald-border) !important;">
+                <div class="fw-bold" style="font-size: 0.88rem; color: var(--emerald-ink);">
+                  <i class="bi bi-check-circle-fill me-1"></i>Status: Terisi (Sudah Check-in)
+                </div>
+                <div class="mt-1" style="font-size: 0.76rem; color: #065F46;">
+                  Kehadiran Anda terkonfirmasi untuk sesi kuliah Ruang B.302.
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-grid gap-2">
+                <button type="button" id="checkInSeatBtn" class="btn btn-cobalt">
+                  <i class="bi bi-check2-circle me-1"></i>Saya Sudah Duduk (Check-in)
+                </button>
+
+                <button type="button" id="extendTimerBtn" class="btn btn-outline-primary btn-sm fw-semibold d-none">
+                  <i class="bi bi-clock-history me-1"></i>Perpanjang +10 Menit (SeatWise Plus)
+                </button>
+
+                <div class="row g-2 mt-1">
+                  <div class="col-7">
+                    <button type="button" id="simulateTimeoutBtn" class="btn btn-sm btn-warning text-dark fw-semibold w-100">
+                      <i class="bi bi-fast-forward-fill me-1"></i>Simulasi Waktu Habis
+                    </button>
+                  </div>
+                  <div class="col-5">
+                    <button type="button" id="cancelSeatBtn" class="btn btn-sm btn-outline-secondary fw-semibold w-100">
+                      Lepas Kursi
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. PANEL PENGUJIAN & DEMO PRESENTASI (RACE CONDITION TESTER) -->
+        <div class="surface-card">
+          <div class="surface-card-header d-flex align-items-center justify-content-between">
+            <span class="fw-bold" style="font-size: 0.86rem;">
+              <i class="bi bi-shield-lock-fill text-primary me-1"></i>Panel Pengujian &amp; Log Multi-User
+            </span>
+            <span class="badge bg-light text-dark border font-mono" style="font-size: 0.68rem;">Web Locks + OCC CAS</span>
+          </div>
+
+          <div class="surface-card-body">
+            <p class="text-muted mb-2" style="font-size: 0.78rem;">
+              Simulasikan 2 mahasiswa (<strong>Anda</strong> vs. <strong>Kompetitor</strong>) mengklik kursi yang sama selisih <strong>30ms</strong>, atau buka tab baru untuk rebutan kursi secara langsung:
+            </p>
+
+            <div class="d-flex gap-2 mb-2">
+              <select id="raceTargetSeatSelect" class="form-select form-select-sm font-mono" style="max-width: 115px;" aria-label="Pilih kursi target uji race condition"></select>
+              <button type="button" id="runRaceTestBtn" class="btn btn-sm btn-dark fw-semibold flex-grow-1">
+                <i class="bi bi-cpu me-1"></i>Uji Race Condition (Simulasi Rebutan)
+              </button>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="text-muted font-mono" style="font-size: 0.69rem;">Log Transaksi Bersama (Real-Time)</span>
+              <button type="button" id="clearActivityLogBtn" class="btn btn-link btn-sm p-0 text-decoration-none text-muted" style="font-size: 0.71rem;">
+                Bersihkan Log
+              </button>
+            </div>
+
+            <div id="concurrencyLogConsole" class="concurrency-log-box" aria-live="polite">
+              <div>[SeatConcurrencyGuard] Siap. 42 kursi kosong &amp; sinkronisasi multi-user aktif.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. B2C STUDENT SUBSCRIPTION CARD -->
+        <div class="surface-card">
+          <div class="surface-card-body">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span id="planCardBadge" class="badge bg-light text-dark border font-mono" style="font-size: 0.7rem;">
+                PAKET REGULER • GRATIS
+              </span>
+              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-semibold" style="font-size: 0.79rem; color: var(--cobalt-primary);" data-bs-toggle="modal" data-bs-target="#subscriptionModal">
+                Ubah Paket →
+              </button>
+            </div>
+            <div id="planCardDescription" class="text-muted" style="font-size: 0.78rem;">
+              Akses Baris B–F • Timer check-in 10 menit • Baris A terkunci.
+            </div>
+          </div>
+        </div>
+
+        <!-- D. CAMPUS CANTEEN PROMO CARD (Shown for Reguler, Hidden for Plus) -->
+        <div id="canteenPromoBanner" class="canteen-promo-box">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="badge text-bg-warning text-dark font-mono" style="font-size: 0.67rem;">PROMO KANTIN TSM</span>
+            <span class="text-muted font-mono" style="font-size: 0.68rem;">Paket Reguler</span>
+          </div>
+          <div class="fw-semibold mb-1" style="font-size: 0.82rem;">
+            Diskon Rp 3.000 Es Kopi Susu di Kantin Gedung B bagi pengguna SeatWise!
+          </div>
+          <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-semibold" style="font-size: 0.76rem; color: var(--amber-ink);" data-bs-toggle="modal" data-bs-target="#subscriptionModal">
+            Hilangkan promo dengan SeatWise Plus →
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- B2C SUBSCRIPTION MODAL (REGULER VS. SEATWISE PLUS)                    -->
+  <!-- ===================================================================== -->
+  <div class="modal fade" id="subscriptionModal" tabindex="-1" aria-labelledby="subscriptionModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 14px; border: 1px solid var(--border-hairline);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-hairline);">
+          <div>
+            <h2 class="modal-title h5 fw-bold" id="subscriptionModalTitle">Paket Mahasiswa SeatWise</h2>
+            <div class="text-muted" style="font-size: 0.79rem;">Simulasi perpindahan paket B2C 1-klik untuk kebutuhan perkuliahan &amp; minggu ujian</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body p-4" style="background-color: var(--bg-canvas);">
+          <div class="row g-3">
+            <!-- Reguler -->
+            <div class="col-md-6">
+              <div class="surface-card h-100 p-4 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="fw-bold fs-5">Reguler</span>
+                    <span class="badge bg-light text-dark border font-mono">GRATIS</span>
+                  </div>
+                  <div class="mb-3">
+                    <span class="fw-bold fs-3 font-mono">Rp 0</span>
+                    <span class="text-muted" style="font-size: 0.81rem;"> / semester</span>
+                  </div>
+                  <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 0.83rem;">
+                    <li><i class="bi bi-check2 text-success me-2"></i>Akses kursi Baris B – F</li>
+                    <li><i class="bi bi-check2 text-success me-2"></i>Timer konfirmasi duduk <strong>10 menit</strong></li>
+                    <li><i class="bi bi-check2 text-success me-2"></i>1 kursi aktif dalam satu waktu</li>
+                    <li class="text-muted"><i class="bi bi-lock me-2"></i>Baris A (Depan Papan Tulis) terkunci</li>
+                    <li class="text-muted"><i class="bi bi-tag me-2"></i>Menampilkan info promo kantin TSM</li>
+                  </ul>
+                </div>
+                <button type="button" id="chooseRegulerBtn" class="btn btn-outline-dark w-100 fw-semibold">
+                  Gunakan Reguler
+                </button>
+              </div>
+            </div>
+
+            <!-- SeatWise Plus -->
+            <div class="col-md-6">
+              <div class="surface-card h-100 p-4 d-flex flex-column justify-content-between" style="border: 2px solid var(--cobalt-primary);">
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="fw-bold fs-5 text-primary">SeatWise Plus</span>
+                    <span class="badge text-bg-primary font-mono">PRIORITAS</span>
+                  </div>
+                  <div class="mb-3">
+                    <span class="fw-bold fs-3 font-mono">Rp 19.000</span>
+                    <span class="text-muted" style="font-size: 0.81rem;"> / bln (Simulasi)</span>
+                  </div>
+                  <ul class="list-unstyled d-flex flex-column gap-2 mb-4" style="font-size: 0.83rem;">
+                    <li><i class="bi bi-check2-circle text-primary me-2"></i>Buka akses <strong>Baris A (Depan Papan Tulis)</strong></li>
+                    <li><i class="bi bi-check2-circle text-primary me-2"></i>Timer konfirmasi lebih lama: <strong>25 menit</strong></li>
+                    <li><i class="bi bi-check2-circle text-primary me-2"></i>Tombol <strong>Perpanjang +10 Menit</strong></li>
+                    <li><i class="bi bi-check2-circle text-primary me-2"></i>Bebas banner promo kantin kampus</li>
+                  </ul>
+                </div>
+                <button type="button" id="choosePlusBtn" class="btn btn-cobalt w-100">
+                  <i class="bi bi-lightning-charge-fill me-1"></i>Aktifkan SeatWise Plus
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MULTI-USER TESTING & REAL-TIME SYNC MODAL (LOCAL + OPTIONAL FIREBASE) -->
+  <!-- ===================================================================== -->
+  <div class="modal fade" id="multiUserSyncModal" tabindex="-1" aria-labelledby="multiUserSyncModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" style="border-radius: 14px; border: 1px solid var(--border-hairline);">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-hairline);">
+          <div>
+            <h2 class="modal-title h5 fw-bold" id="multiUserSyncModalTitle">Info Uji Coba &amp; Sinkronisasi Multi-User</h2>
+            <div class="text-muted" style="font-size: 0.79rem;">Panduan pengujian multi-tab lokal &amp; opsi sinkronisasi lintas perangkat untuk GitHub Pages</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+
+        <div class="modal-body p-4" style="background-color: var(--bg-canvas);">
+          <div class="surface-card p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2">
+              <i class="bi bi-window-stack text-primary me-1"></i>1. Cara Uji Multi-User Lokal (Tanpa Konfigurasi)
+            </h3>
+            <ol class="mb-0 ps-3" style="font-size: 0.83rem; line-height: 1.6;">
+              <li>Biarkan <strong>Tab 1</strong> login sebagai <strong>Vicko Ferdinand</strong>.</li>
+              <li>Buka URL yang sama di <strong>Tab 2</strong> (atau jendela berdampingan) dan pilih akun <strong>Nathan Pratama</strong> atau <strong>Ciel Wijaya</strong>.</li>
+              <li>Setiap tab menyimpan akunnya sendiri di <code class="font-mono">sessionStorage</code>, sementara denah 42 kursi dibagi bersama melalui <code class="font-mono">localStorage</code> + <code class="font-mono">BroadcastChannel</code>.</li>
+              <li>Saat satu tab mengecup kursi (misal <strong>C4</strong>), tab lainnya langsung menampilkan nama pemesan secara instan dan menolak klik bersamaan dengan peringatan <strong>409 Conflict</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="surface-card p-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <h3 class="h6 fw-bold mb-0">
+                <i class="bi bi-cloud-check-fill text-primary me-1"></i>2. Opsional: Sinkronisasi Lintas Perangkat (GitHub Pages + Firebase RTDB)
+              </h3>
+              <span id="firebaseModalStatusBadge" class="badge bg-light text-dark border font-mono" style="font-size: 0.7rem;">
+                Mode Lokal (Multi-Tab)
+              </span>
+            </div>
+            <p class="text-muted mb-2" style="font-size: 0.8rem;">
+              Jika di-host di GitHub Pages dan ingin menguji dari <strong>HP &amp; Laptop berbeda</strong>, tempelkan URL <strong>Firebase Realtime Database</strong> Anda (mode test/public REST API), lalu klik Hubungkan:
+            </p>
+            <div class="input-group input-group-sm mb-2">
+              <input
+                type="url"
+                id="firebaseDbUrlInput"
+                class="form-control font-mono"
+                placeholder="https://seatwise-tsm-default-rtdb.firebaseio.com"
+              />
+              <button type="button" id="connectFirebaseBtn" class="btn btn-cobalt">
+                Hubungkan Cloud Sync
+              </button>
+              <button type="button" id="disconnectFirebaseBtn" class="btn btn-outline-secondary d-none">
+                Putuskan
+              </button>
+            </div>
+            <div class="text-muted" style="font-size: 0.73rem;">
+              Kosongkan kolom ini jika hanya menguji multi-user antar-tab pada komputer yang sama.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING LOCAL RULE-BASED LIVE CHATBOT ("Asisten SeatWise")           -->
+  <!-- ===================================================================== -->
+  <button type="button" id="chatLauncherBtn" class="chatbot-launcher" aria-expanded="false" aria-controls="chatPanel">
+    <span class="live-dot"></span>
+    <i class="bi bi-chat-square-text-fill"></i>
+    <span>Asisten SeatWise</span>
+  </button>
+
+  <section id="chatPanel" class="chatbot-panel" aria-label="Asisten SeatWise">
+    <div class="p-3 d-flex align-items-center justify-content-between text-white" style="background-color: var(--ink-primary);">
+      <div class="d-flex align-items-center gap-2">
+        <span class="live-dot"></span>
+        <div>
+          <div class="fw-bold" style="font-size: 0.87rem;">Asisten SeatWise</div>
+          <div style="font-size: 0.69rem; color: #94A3B8;">Terhubung langsung ke 42 kursi Ruang B.302</div>
+        </div>
+      </div>
+      <button type="button" id="closeChatBtn" class="btn btn-sm text-white p-1" aria-label="Tutup Chatbot">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div id="chatMessagesBox" class="chatbot-history"></div>
+
+    <!-- 4 CS Preset Chips -->
+    <div class="chat-presets-wrap">
+      <button type="button" class="chat-preset-btn" data-query="Cek sisa kursi kosong">Cek sisa kursi kosong</button>
+      <button type="button" class="chat-preset-btn" data-query="Rekomendasi kursi + colokan">Rekomendasi kursi + colokan</button>
+      <button type="button" class="chat-preset-btn" data-query="Cara kerja anti-nitip tas">Cara kerja anti-nitip tas</button>
+      <button type="button" class="chat-preset-btn" data-query="Info paket SeatWise Plus">Info paket SeatWise Plus</button>
+    </div>
+
+    <form id="chatInputForm" class="p-2 bg-white border-top d-flex gap-2">
+      <input
+        type="text"
+        id="chatTextInput"
+        class="form-control form-control-sm"
+        placeholder="Ketik perintah, mis. cup C7 atau kursi dekat AC..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn btn-sm btn-cobalt px-3" aria-label="Kirim">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </form>
+  </section>
+
+  <!-- Bootstrap 5.3.3 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. STORAGE KEYS, BROADCAST CHANNEL & DOMAIN CONSTANTS
+       * ===================================================================== */
+      const TAB_USER_SESSION_KEY = 'seatwise_tab_user';
+      const SHARED_ROOM_STORAGE_KEY = 'seatwise_shared_room_v1';
+      const SHARED_LOG_STORAGE_KEY = 'seatwise_activity_log_v1';
+      const FIREBASE_URL_STORAGE_KEY = 'seatwise_firebase_rtdb_url_v1';
+      const SYNC_CHANNEL_NAME = 'seatwise_sync_channel';
+
+      const syncChannel =
+        typeof window.BroadcastChannel !== 'undefined'
+          ? new window.BroadcastChannel(SYNC_CHANNEL_NAME)
+          : null;
+
+      const ROOM_CONFIG = {
+        roomName: 'Ruang Kuliah B.302 — Kampus TSM',
+        rows: ['A', 'B', 'C', 'D', 'E', 'F'],
+        cols: [1, 2, 3, 4, 5, 6, 7],
+        aisleAfterCol: 3,
+        outletCols: [1, 7],
+        acRows: ['C', 'D'],
+        priorityRows: ['A'],
+        mutexCommitDelayMs: 220
+      };
+
+      const PLANS = {
+        reguler: {
+          id: 'reguler',
+          label: 'Reguler',
+          durationSeconds: 10 * 60,
+          durationMinutes: 10,
+          allowPriorityRow: false,
+          allowExtend: false,
+          showPromo: true,
+          desc: 'Akses Baris B–F • Timer check-in 10 menit • Baris A terkunci.'
+        },
+        plus: {
+          id: 'plus',
+          label: 'SeatWise Plus',
+          durationSeconds: 25 * 60,
+          durationMinutes: 25,
+          allowPriorityRow: true,
+          allowExtend: true,
+          showPromo: false,
+          desc: 'Akses penuh Baris A–F • Timer 25 menit • Perpanjang +10 menit • Bebas promo.'
+        }
+      };
+
+      /* =====================================================================
+       * 2. APPLICATION STATE & DOM REFERENCES
+       * ===================================================================== */
+      let currentUser = null;
+      let seatsMap = {};
+      let activeFilter = 'all';
+      let pendingMoveTargetCode = null;
+      let timerTickInterval = null;
+      let firebaseSyncUrl = '';
+      let firebasePollInterval = null;
+
+      const dom = {
+        loginOverlay: document.getElementById('loginOverlay'),
+        closeLoginOverlayBtn: document.getElementById('closeLoginOverlayBtn'),
+        campusLoginForm: document.getElementById('campusLoginForm'),
+        loginEmailInput: document.getElementById('loginEmailInput'),
+        loginNameInput: document.getElementById('loginNameInput'),
+        loginEmailError: document.getElementById('loginEmailError'),
+        quickDemoAccountButtons: document.querySelectorAll('.quick-demo-account'),
+        switchAccountBtn: document.getElementById('switchAccountBtn'),
+        logoutBtn: document.getElementById('logoutBtn'),
+
+        navSyncStatusPill: document.getElementById('navSyncStatusPill'),
+        navSyncStatusLabel: document.getElementById('navSyncStatusLabel'),
+        resetClassroomToolbarBtn: document.getElementById('resetClassroomToolbarBtn'),
+        resetConfirmBanner: document.getElementById('resetConfirmBanner'),
+        confirmResetClassBtn: document.getElementById('confirmResetClassBtn'),
+        cancelResetClassBtn: document.getElementById('cancelResetClassBtn'),
+
+        navPlanIcon: document.getElementById('navPlanIcon'),
+        navPlanBadgeText: document.getElementById('navPlanBadgeText'),
+        navUserName: document.getElementById('navUserName'),
+        navUserEmail: document.getElementById('navUserEmail'),
+
+        availableCounterBadge: document.getElementById('availableCounterBadge'),
+        filterAllBtn: document.getElementById('filterAllBtn'),
+        filterAvailableBtn: document.getElementById('filterAvailableBtn'),
+        filterOutletBtn: document.getElementById('filterOutletBtn'),
+        filterButtons: document.querySelectorAll('.filter-pill-btn'),
+
+        moveSeatPromptBox: document.getElementById('moveSeatPromptBox'),
+        moveSeatPromptText: document.getElementById('moveSeatPromptText'),
+        confirmMoveSeatBtn: document.getElementById('confirmMoveSeatBtn'),
+        cancelMoveSeatBtn: document.getElementById('cancelMoveSeatBtn'),
+        seatGridContainer: document.getElementById('seatGridContainer'),
+
+        activeTicketCard: document.getElementById('activeTicketCard'),
+        activeTicketHeader: document.getElementById('activeTicketHeader'),
+        activeTicketIcon: document.getElementById('activeTicketIcon'),
+        activeTicketTitle: document.getElementById('activeTicketTitle'),
+        activeTicketStatusPill: document.getElementById('activeTicketStatusPill'),
+        emptyTicketState: document.getElementById('emptyTicketState'),
+        populatedTicketState: document.getElementById('populatedTicketState'),
+        ticketSeatCode: document.getElementById('ticketSeatCode'),
+        ticketHolderName: document.getElementById('ticketHolderName'),
+        ticketSeatVersion: document.getElementById('ticketSeatVersion'),
+        ticketFacilityBadges: document.getElementById('ticketFacilityBadges'),
+        ticketTimerBox: document.getElementById('ticketTimerBox'),
+        ticketCountdownText: document.getElementById('ticketCountdownText'),
+        ticketCheckedInBox: document.getElementById('ticketCheckedInBox'),
+        checkInSeatBtn: document.getElementById('checkInSeatBtn'),
+        extendTimerBtn: document.getElementById('extendTimerBtn'),
+        simulateTimeoutBtn: document.getElementById('simulateTimeoutBtn'),
+        cancelSeatBtn: document.getElementById('cancelSeatBtn'),
+
+        raceTargetSeatSelect: document.getElementById('raceTargetSeatSelect'),
+        runRaceTestBtn: document.getElementById('runRaceTestBtn'),
+        clearActivityLogBtn: document.getElementById('clearActivityLogBtn'),
+        concurrencyLogConsole: document.getElementById('concurrencyLogConsole'),
+
+        planCardBadge: document.getElementById('planCardBadge'),
+        planCardDescription: document.getElementById('planCardDescription'),
+        canteenPromoBanner: document.getElementById('canteenPromoBanner'),
+        chooseRegulerBtn: document.getElementById('chooseRegulerBtn'),
+        choosePlusBtn: document.getElementById('choosePlusBtn'),
+
+        firebaseModalStatusBadge: document.getElementById('firebaseModalStatusBadge'),
+        firebaseDbUrlInput: document.getElementById('firebaseDbUrlInput'),
+        connectFirebaseBtn: document.getElementById('connectFirebaseBtn'),
+        disconnectFirebaseBtn: document.getElementById('disconnectFirebaseBtn'),
+
+        chatLauncherBtn: document.getElementById('chatLauncherBtn'),
+        chatPanel: document.getElementById('chatPanel'),
+        closeChatBtn: document.getElementById('closeChatBtn'),
+        chatMessagesBox: document.getElementById('chatMessagesBox'),
+        chatPresetButtons: document.querySelectorAll('.chat-preset-btn'),
+        chatInputForm: document.getElementById('chatInputForm'),
+        chatTextInput: document.getElementById('chatTextInput'),
+
+        toastStack: document.getElementById('toastStack')
+      };
+
+      /* =====================================================================
+       * 3. HELPER UTILITIES & TOAST NOTIFICATIONS
+       * ===================================================================== */
+      function showToast(message, type = 'default') {
+        const toastEl = document.createElement('div');
+        toastEl.className = 'toast-card';
+        if (type === 'conflict') {
+          toastEl.classList.add('toast-conflict');
+        } else if (type === 'warning') {
+          toastEl.classList.add('toast-warning');
+        } else if (type === 'success') {
+          toastEl.classList.add('toast-success');
+        }
+        toastEl.textContent = message;
+        dom.toastStack.appendChild(toastEl);
+
+        window.setTimeout(() => {
+          toastEl.style.opacity = '0';
+          toastEl.style.transition = 'opacity 0.2s ease';
+          window.setTimeout(() => {
+            if (toastEl.parentNode !== null) {
+              toastEl.parentNode.removeChild(toastEl);
+            }
+          }, 220);
+        }, 4200);
+      }
+
+      function formatSecondsMMSS(totalSeconds) {
+        const clamped = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(clamped / 60);
+        const secs = clamped % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function deriveFullNameFromEmail(emailStr) {
+        const localPart = emailStr.split('@')[0] || 'Mahasiswa';
+        const cleanedTokens = localPart
+          .replace(/[._-]+/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter((token) => token.length > 0);
+
+        if (cleanedTokens.length === 0) {
+          return 'Mahasiswa TSM';
+        }
+
+        const isPureDigits = /^\d+$/.test(cleanedTokens.join(''));
+        if (isPureDigits) {
+          return `Mahasiswa ${cleanedTokens.join('')}`;
+        }
+
+        return cleanedTokens
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+          .join(' ');
+      }
+
+      function getCurrentPlan() {
+        const planKey = currentUser && currentUser.plan === 'plus' ? 'plus' : 'reguler';
+        return PLANS[planKey];
+      }
+
+      function getCurrentUserActiveSeat() {
+        if (currentUser === null) {
+          return null;
+        }
+        const codes = Object.keys(seatsMap);
+        for (let i = 0; i < codes.length; i += 1) {
+          const seat = seatsMap[codes[i]];
+          if (
+            (seat.status === 'booked' || seat.status === 'occupied') &&
+            seat.occupantEmail === currentUser.email
+          ) {
+            return seat;
+          }
+        }
+        return null;
+      }
+
+      /* =====================================================================
+       * 4. MULTI-USER STORAGE, BROADCAST SYNC & OPTIONAL CLOUD RTDB
+       * ===================================================================== */
+      function createEmptySeatsMap() {
+        const map = {};
+        for (let r = 0; r < ROOM_CONFIG.rows.length; r += 1) {
+          const rowChar = ROOM_CONFIG.rows[r];
+          for (let c = 0; c < ROOM_CONFIG.cols.length; c += 1) {
+            const colNum = ROOM_CONFIG.cols[c];
+            const code = `${rowChar}${colNum}`;
+
+            map[code] = {
+              code: code,
+              row: rowChar,
+              col: colNum,
+              hasOutlet: ROOM_CONFIG.outletCols.includes(colNum),
+              isNearAC: ROOM_CONFIG.acRows.includes(rowChar),
+              isFrontPriority: ROOM_CONFIG.priorityRows.includes(rowChar),
+              status: 'available',
+              occupantName: null,
+              occupantEmail: null,
+              expiresAt: null,
+              extendedOnce: false,
+              version: 1
+            };
+          }
+        }
+        return map;
+      }
+
+      function readSeatsFromStorage() {
+        try {
+          const raw = localStorage.getItem(SHARED_ROOM_STORAGE_KEY);
+          if (raw === null) {
+            const emptyMap = createEmptySeatsMap();
+            localStorage.setItem(SHARED_ROOM_STORAGE_KEY, JSON.stringify(emptyMap));
+            return emptyMap;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || Object.keys(parsed).length !== 42) {
+            const emptyMap = createEmptySeatsMap();
+            localStorage.setItem(SHARED_ROOM_STORAGE_KEY, JSON.stringify(emptyMap));
+            return emptyMap;
+          }
+          return parsed;
+        } catch (err) {
+          return createEmptySeatsMap();
+        }
+      }
+
+      function broadcastSyncEvent(eventType, payload = {}) {
+        if (syncChannel !== null) {
+          try {
+            syncChannel.postMessage({
+              type: eventType,
+              sender: currentUser ? currentUser.email : 'system',
+              timestamp: Date.now(),
+              ...payload
+            });
+          } catch (err) {
+            console.warn('BroadcastChannel error:', err);
+          }
+        }
+      }
+
+      async function pushSeatsToFirebaseCloud(mapToPush) {
+        if (!firebaseSyncUrl) {
+          return;
+        }
+        try {
+          const endpoint = `${firebaseSyncUrl.replace(/\/+$/, '')}/seatwise_b302/seats.json`;
+          await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(mapToPush)
+          });
+        } catch (err) {
+          console.warn('Firebase Cloud Sync push gagal:', err);
+        }
+      }
+
+      async function pullSeatsFromFirebaseCloud() {
+        if (!firebaseSyncUrl) {
+          return;
+        }
+        try {
+          const endpoint = `${firebaseSyncUrl.replace(/\/+$/, '')}/seatwise_b302/seats.json`;
+          const response = await fetch(endpoint, { cache: 'no-store' });
+          if (!response.ok) {
+            return;
+          }
+          const remoteData = await response.json();
+          if (remoteData && Object.keys(remoteData).length === 42) {
+            const localMap = readSeatsFromStorage();
+            let mergedChanged = false;
+
+            const codes = Object.keys(remoteData);
+            for (let i = 0; i < codes.length; i += 1) {
+              const code = codes[i];
+              const remoteSeat = remoteData[code];
+              const localSeat = localMap[code];
+              if (remoteSeat && localSeat && remoteSeat.version > localSeat.version) {
+                localMap[code] = remoteSeat;
+                mergedChanged = true;
+              }
+            }
+
+            if (mergedChanged) {
+              localStorage.setItem(SHARED_ROOM_STORAGE_KEY, JSON.stringify(localMap));
+              seatsMap = localMap;
+              renderAll();
+            }
+          }
+        } catch (err) {
+          console.warn('Firebase Cloud Sync pull gagal:', err);
+        }
+      }
+
+      function writeSeatsToStorage(updatedMap, shouldSyncCloud = true) {
+        seatsMap = updatedMap;
+        try {
+          localStorage.setItem(SHARED_ROOM_STORAGE_KEY, JSON.stringify(updatedMap));
+        } catch (err) {
+          console.warn('Gagal menulis ke localStorage:', err);
+        }
+        broadcastSyncEvent('SEATS_UPDATED');
+        if (shouldSyncCloud && firebaseSyncUrl) {
+          pushSeatsToFirebaseCloud(updatedMap);
+        }
+      }
+
+      // Per-tab isolated sessionStorage so each browser tab holds its own student login
+      function readTabSessionFromStorage() {
+        try {
+          const raw = sessionStorage.getItem(TAB_USER_SESSION_KEY);
+          return raw !== null ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeTabSessionToStorage(sessionObj) {
+        currentUser = sessionObj;
+        try {
+          if (sessionObj === null) {
+            sessionStorage.removeItem(TAB_USER_SESSION_KEY);
+          } else {
+            sessionStorage.setItem(TAB_USER_SESSION_KEY, JSON.stringify(sessionObj));
+          }
+        } catch (err) {
+          console.warn('Gagal menyimpan sesi tab:', err);
+        }
+      }
+
+      function readSharedLogsFromStorage() {
+        try {
+          const raw = localStorage.getItem(SHARED_LOG_STORAGE_KEY);
+          return raw !== null ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function renderSharedActivityLogs() {
+        const logs = readSharedLogsFromStorage();
+        dom.concurrencyLogConsole.innerHTML = '';
+
+        if (logs.length === 0) {
+          const emptyLine = document.createElement('div');
+          emptyLine.textContent = '[SeatConcurrencyGuard] Siap. 42 kursi kosong & sinkronisasi multi-user aktif.';
+          dom.concurrencyLogConsole.appendChild(emptyLine);
+          return;
+        }
+
+        for (let i = 0; i < logs.length; i += 1) {
+          const item = logs[i];
+          const lineEl = document.createElement('div');
+          if (item.styleClass) {
+            lineEl.className = item.styleClass;
+          }
+          lineEl.textContent = item.text;
+          dom.concurrencyLogConsole.appendChild(lineEl);
+        }
+        dom.concurrencyLogConsole.scrollTop = dom.concurrencyLogConsole.scrollHeight;
+      }
+
+      /* =====================================================================
+       * 5. RACE CONDITION PROTECTION ENGINE (SeatConcurrencyGuard - 3 LAYERS)
+       *    Layer 1: Browser Web Locks API (navigator.locks) + In-Flight Mutex
+       *    Layer 2: Optimistic Concurrency Control (OCC) via seat.version CAS
+       *             against shared localStorage (+ optional Firebase RTDB)
+       *    Layer 3: Atomic 1-Student = 1-Seat enforcement
+       * ===================================================================== */
+      const SeatConcurrencyGuard = (() => {
+        const inFlightSeats = new Set();
+        const activeUserLocks = new Set();
+
+        function appendLog(message, styleClass = '') {
+          const timestamp = new Date().toLocaleTimeString('id-ID', {
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          });
+          const ms = String(new Date().getMilliseconds()).padStart(3, '0');
+          const formatted = `[${timestamp}.${ms}] ${message}`;
+
+          const existingLogs = readSharedLogsFromStorage();
+          existingLogs.push({ text: formatted, styleClass: styleClass });
+          const trimmedLogs = existingLogs.slice(-45);
+
+          try {
+            localStorage.setItem(SHARED_LOG_STORAGE_KEY, JSON.stringify(trimmedLogs));
+          } catch (err) {
+            console.warn('Gagal menulis log bersama:', err);
+          }
+
+          renderSharedActivityLogs();
+          broadcastSyncEvent('LOG_UPDATED');
+        }
+
+        function isSeatInFlight(seatCode) {
+          return inFlightSeats.has(seatCode);
+        }
+
+        // Cross-tab mutex wrapper using Browser Web Locks API with graceful fallback
+        async function executeWithBrowserLock(lockResourceName, taskFn) {
+          if (navigator && navigator.locks && typeof navigator.locks.request === 'function') {
+            return navigator.locks.request(lockResourceName, { mode: 'exclusive' }, taskFn);
+          }
+          return taskFn();
+        }
+
+        /**
+         * Atomic Compare-And-Swap (CAS) seat booking with 3-Layer Race Condition Guard
+         */
+        async function bookSeat(seatCode, actorUser, options = {}) {
+          const {
+            releasePreviousCode = null,
+            commitDelayMs = ROOM_CONFIG.mutexCommitDelayMs,
+            silentToast = false
+          } = options;
+
+          if (!actorUser || !actorUser.email) {
+            return { ok: false, reason: 'UNAUTHENTICATED' };
+          }
+
+          // LAYER 1A: Synchronous Seat Mutex Check (Blocks rapid double-clicks in same tab)
+          if (inFlightSeats.has(seatCode)) {
+            appendLog(
+              `LOCK REJECTED: Kursi ${seatCode} sedang dikunci transaksi lain (${actorUser.name}).`,
+              'log-entry-conflict'
+            );
+            if (!silentToast) {
+              showToast(`409 Conflict: Kursi ${seatCode} sedang diproses oleh permintaan lain.`, 'conflict');
+            }
+            return { ok: false, reason: 'MUTEX_LOCKED' };
+          }
+
+          // LAYER 1B: Synchronous Per-User Action Mutex Check
+          if (activeUserLocks.has(actorUser.email)) {
+            if (!silentToast) {
+              showToast('Transaksi Anda sebelumnya masih diproses. Mohon tunggu sebentar.', 'warning');
+            }
+            return { ok: false, reason: 'USER_LOCKED' };
+          }
+
+          // Capture pre-lock optimistic snapshot & version BEFORE acquiring lock
+          const preLockSnapshot = readSeatsFromStorage();
+          const preSeat = preLockSnapshot[seatCode];
+          if (!preSeat) {
+            return { ok: false, reason: 'INVALID_SEAT' };
+          }
+          const expectedVersion = preSeat.version;
+
+          inFlightSeats.add(seatCode);
+          if (releasePreviousCode !== null) {
+            inFlightSeats.add(releasePreviousCode);
+          }
+          activeUserLocks.add(actorUser.email);
+
+          appendLog(
+            `LOCK ACQUIRED: ${actorUser.name} mengunci ${seatCode} (read version v${expectedVersion})`,
+            'log-entry-lock'
+          );
+
+          if (currentUser && actorUser.email === currentUser.email) {
+            renderSeatGrid();
+          }
+
+          try {
+            // LAYER 1C + LAYER 2: Cross-Tab Web Locks API + Atomic Compare-and-Swap (CAS)
+            return await executeWithBrowserLock(`seatwise_lock_${seatCode}`, async () => {
+              // Simulate realistic network/storage commit latency window (~220ms)
+              await new Promise((resolve) => window.setTimeout(resolve, commitDelayMs));
+
+              // Re-read authoritative shared state inside exclusive Web Lock
+              const latestDiskMap = readSeatsFromStorage();
+              const latestSeat = latestDiskMap[seatCode];
+
+              if (latestSeat.status !== 'available' || latestSeat.version !== expectedVersion) {
+                const winnerName = latestSeat.occupantName || 'mahasiswa lain';
+                appendLog(
+                  `409 CONFLICT (CAS FAILED): ${seatCode} expected v${expectedVersion}, aktual v${latestSeat.version} oleh ${winnerName}. Ditolak untuk ${actorUser.name}.`,
+                  'log-entry-conflict'
+                );
+                seatsMap = latestDiskMap;
+                renderAll();
+
+                if (!silentToast) {
+                  showToast(
+                    `409 Conflict: Kursi ${seatCode} baru saja diamankan oleh ${winnerName}!`,
+                    'conflict'
+                  );
+                }
+                return { ok: false, reason: 'CAS_VERSION_CONFLICT', winnerName: winnerName };
+              }
+
+              // LAYER 3: Atomic 1-Student = 1-Seat enforcement (release any existing seat held by actor)
+              const allCodes = Object.keys(latestDiskMap);
+              for (let i = 0; i < allCodes.length; i += 1) {
+                const s = latestDiskMap[allCodes[i]];
+                if (
+                  s.code !== seatCode &&
+                  (s.status === 'booked' || s.status === 'occupied') &&
+                  s.occupantEmail === actorUser.email
+                ) {
+                  s.status = 'available';
+                  s.occupantName = null;
+                  s.occupantEmail = null;
+                  s.expiresAt = null;
+                  s.extendedOnce = false;
+                  s.version += 1;
+                }
+              }
+
+              // Commit new booking & increment monotonic version
+              const actorPlan = actorUser.plan === 'plus' ? PLANS.plus : PLANS.reguler;
+              const nextVersion = latestSeat.version + 1;
+
+              latestSeat.status = 'booked';
+              latestSeat.occupantName = actorUser.name;
+              latestSeat.occupantEmail = actorUser.email;
+              latestSeat.expiresAt = Date.now() + actorPlan.durationSeconds * 1000;
+              latestSeat.extendedOnce = false;
+              latestSeat.version = nextVersion;
+
+              writeSeatsToStorage(latestDiskMap);
+
+              appendLog(
+                `CAS COMMITTED: ${seatCode} berhasil diamankan oleh ${actorUser.name} (v${expectedVersion} -> v${nextVersion}).`,
+                'log-entry-win'
+              );
+
+              return { ok: true, seat: latestSeat };
+            });
+          } finally {
+            inFlightSeats.delete(seatCode);
+            if (releasePreviousCode !== null) {
+              inFlightSeats.delete(releasePreviousCode);
+            }
+            activeUserLocks.delete(actorUser.email);
+            renderAll();
+          }
+        }
+
+        function checkInSeat(seatCode, actorEmail) {
+          const diskMap = readSeatsFromStorage();
+          const seat = diskMap[seatCode];
+          if (!seat || seat.status !== 'booked' || seat.occupantEmail !== actorEmail) {
+            return false;
+          }
+          const prevVer = seat.version;
+          seat.status = 'occupied';
+          seat.expiresAt = null;
+          seat.version += 1;
+          writeSeatsToStorage(diskMap);
+          appendLog(`CHECK-IN CAS: ${seatCode} terkonfirmasi duduk oleh ${seat.occupantName} (v${prevVer} -> v${seat.version}).`, 'log-entry-win');
+          renderAll();
+          return true;
+        }
+
+        function extendSeatTimer(seatCode, actorEmail, extraMinutes = 10) {
+          const diskMap = readSeatsFromStorage();
+          const seat = diskMap[seatCode];
+          if (!seat || seat.status !== 'booked' || seat.occupantEmail !== actorEmail || seat.extendedOnce) {
+            return false;
+          }
+          seat.expiresAt = (seat.expiresAt || Date.now()) + extraMinutes * 60 * 1000;
+          seat.extendedOnce = true;
+          seat.version += 1;
+          writeSeatsToStorage(diskMap);
+          appendLog(`EXTEND TIMER: ${seatCode} diperpanjang +${extraMinutes} menit (v${seat.version}).`, 'log-entry-lock');
+          renderAll();
+          return true;
+        }
+
+        function releaseSeat(seatCode, reasonLabel = 'CANCELLED') {
+          const diskMap = readSeatsFromStorage();
+          const seat = diskMap[seatCode];
+          if (!seat || seat.status === 'available') {
+            return false;
+          }
+          const prevVer = seat.version;
+          seat.status = 'available';
+          seat.occupantName = null;
+          seat.occupantEmail = null;
+          seat.expiresAt = null;
+          seat.extendedOnce = false;
+          seat.version += 1;
+          writeSeatsToStorage(diskMap);
+          appendLog(`RELEASE (${reasonLabel}): ${seatCode} kembali KOSONG (v${prevVer} -> v${seat.version}).`, 'log-entry-lock');
+          renderAll();
+          return true;
+        }
+
+        function resetAllSeatsToEmpty() {
+          const currentDiskMap = readSeatsFromStorage();
+          const freshEmptyMap = createEmptySeatsMap();
+
+          // Preserve monotonic version increments so CAS stays strictly increasing
+          const codes = Object.keys(freshEmptyMap);
+          for (let i = 0; i < codes.length; i += 1) {
+            const code = codes[i];
+            const prevVer = currentDiskMap[code] ? currentDiskMap[code].version : 1;
+            freshEmptyMap[code].version = prevVer + 1;
+          }
+
+          writeSeatsToStorage(freshEmptyMap);
+          appendLog(
+            `RESET KELAS: Semua 42 kursi Ruang B.302 dikosongkan kembali oleh ${currentUser ? currentUser.name : 'Sistem'}.`,
+            'log-entry-win'
+          );
+          renderAll();
+        }
+
+        return {
+          isSeatInFlight,
+          bookSeat,
+          checkInSeat,
+          extendSeatTimer,
+          releaseSeat,
+          resetAllSeatsToEmpty,
+          appendLog
+        };
+      })();
+
+      /* =====================================================================
+       * 6. ANTI-BAG-DROP EXPIRATION TIMER ENGINE
+       * ===================================================================== */
+      function sweepExpiredReservations() {
+        const diskMap = readSeatsFromStorage();
+        const nowMs = Date.now();
+        let anyReleased = false;
+        let currentUserReleasedCode = null;
+
+        const codes = Object.keys(diskMap);
+        for (let i = 0; i < codes.length; i += 1) {
+          const seat = diskMap[codes[i]];
+          if (seat.status === 'booked' && seat.expiresAt !== null && seat.expiresAt <= nowMs) {
+            if (currentUser && seat.occupantEmail === currentUser.email) {
+              currentUserReleasedCode = seat.code;
+            }
+            seat.status = 'available';
+            seat.occupantName = null;
+            seat.occupantEmail = null;
+            seat.expiresAt = null;
+            seat.extendedOnce = false;
+            seat.version += 1;
+            anyReleased = true;
+            SeatConcurrencyGuard.appendLog(
+              `AUTO-RELEASE: Timer habis pada kursi ${seat.code} -> kembali KOSONG (v${seat.version}).`,
+              'log-entry-conflict'
+            );
+          }
+        }
+
+        if (anyReleased) {
+          writeSeatsToStorage(diskMap);
+          renderAll();
+          if (currentUserReleasedCode !== null) {
+            showToast(
+              `Waktu habis (00:00)! Kursi ${currentUserReleasedCode} otomatis dilepas kembali menjadi KOSONG.`,
+              'warning'
+            );
+          }
+        }
+      }
+
+      function startGlobalTimerTicker() {
+        if (timerTickInterval !== null) {
+          window.clearInterval(timerTickInterval);
+        }
+        timerTickInterval = window.setInterval(() => {
+          sweepExpiredReservations();
+          updateActiveTicketCountdownDisplay();
+        }, 1000);
+      }
+
+      function updateActiveTicketCountdownDisplay() {
+        const mySeat = getCurrentUserActiveSeat();
+        if (mySeat !== null && mySeat.status === 'booked' && mySeat.expiresAt !== null) {
+          const remainingSecs = Math.max(0, Math.ceil((mySeat.expiresAt - Date.now()) / 1000));
+          dom.ticketCountdownText.textContent = formatSecondsMMSS(remainingSecs);
+        }
+      }
+
+      /* =====================================================================
+       * 7. SEAT CLICK & RESERVATION WORKFLOW
+       * ===================================================================== */
+      async function handleSeatTileClick(seatCode) {
+        if (currentUser === null) {
+          return;
+        }
+
+        const seat = seatsMap[seatCode];
+        if (!seat) {
+          return;
+        }
+
+        // Case 1: Seat is currently in-flight (Mutex locked)
+        if (SeatConcurrencyGuard.isSeatInFlight(seatCode)) {
+          showToast(`Kursi ${seatCode} sedang dalam proses verifikasi transaksi...`, 'warning');
+          return;
+        }
+
+        // Case 2: Seat is already held by current user
+        if (
+          (seat.status === 'booked' || seat.status === 'occupied') &&
+          seat.occupantEmail === currentUser.email
+        ) {
+          const statusDesc =
+            seat.status === 'booked'
+              ? 'menunggu konfirmasi duduk (check-in)'
+              : 'sudah terkonfirmasi duduk (Terisi)';
+          showToast(`Kursi ${seat.code} adalah kursi Anda saat ini (${statusDesc}).`, 'default');
+          return;
+        }
+
+        // Case 3: Seat is booked or occupied by another student
+        if (seat.status === 'booked' || seat.status === 'occupied') {
+          if (seat.status === 'booked' && seat.expiresAt !== null) {
+            const remSecs = Math.max(0, Math.ceil((seat.expiresAt - Date.now()) / 1000));
+            showToast(
+              `Kursi ${seat.code} sedang dibooking oleh ${seat.occupantName} (Menunggu Check-in, sisa waktu ${formatSecondsMMSS(remSecs)}).`,
+              'warning'
+            );
+          } else {
+            showToast(
+              `Kursi ${seat.code} sudah terisi oleh ${seat.occupantName} (Sudah Check-in).`,
+              'default'
+            );
+          }
+          return;
+        }
+
+        // Case 4: Row A Priority Lock for Reguler Plan
+        const plan = getCurrentPlan();
+        if (seat.isFrontPriority && !plan.allowPriorityRow) {
+          showToast(
+            `Baris A (${seat.code}) khusus anggota SeatWise Plus. Aktifkan Plus untuk memilih baris depan.`,
+            'warning'
+          );
+          const subModalEl = document.getElementById('subscriptionModal');
+          const subModal = bootstrap.Modal.getOrCreateInstance(subModalEl);
+          subModal.show();
+          return;
+        }
+
+        // Case 5: User already holds another seat -> show inline move confirmation prompt
+        const existingUserSeat = getCurrentUserActiveSeat();
+        if (existingUserSeat !== null && existingUserSeat.code !== seatCode) {
+          pendingMoveTargetCode = seatCode;
+          dom.moveSeatPromptText.innerHTML = `Anda sudah memegang kursi <strong>${existingUserSeat.code}</strong>. Pindahkan reservasi Anda ke kursi <strong>${seatCode}</strong>?`;
+          dom.moveSeatPromptBox.classList.remove('d-none');
+          dom.moveSeatPromptBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        // Case 6: Available seat & user has no active seat -> Direct Click-to-Book via CAS Guard!
+        pendingMoveTargetCode = null;
+        dom.moveSeatPromptBox.classList.add('d-none');
+
+        const result = await SeatConcurrencyGuard.bookSeat(seatCode, currentUser);
+        if (result.ok) {
+          showToast(
+            `Berhasil! Kursi ${seatCode} dibooking atas nama ${currentUser.name}. Konfirmasi duduk dalam ${plan.durationMinutes} menit.`,
+            'success'
+          );
+        }
+      }
+
+      async function handleConfirmMoveSeat() {
+        if (pendingMoveTargetCode === null || currentUser === null) {
+          return;
+        }
+        const targetCode = pendingMoveTargetCode;
+        const previousSeat = getCurrentUserActiveSeat();
+        const prevCode = previousSeat ? previousSeat.code : null;
+
+        pendingMoveTargetCode = null;
+        dom.moveSeatPromptBox.classList.add('d-none');
+
+        const result = await SeatConcurrencyGuard.bookSeat(targetCode, currentUser, {
+          releasePreviousCode: prevCode
+        });
+
+        if (result.ok) {
+          showToast(
+            `Kursi berhasil dipindahkan dari ${prevCode} ke ${targetCode} atas nama ${currentUser.name}.`,
+            'success'
+          );
+        }
+      }
+
+      /* =====================================================================
+       * 8. LIVE RACE CONDITION DEMO TESTER
+       * ===================================================================== */
+      async function runLiveRaceConditionSimulation() {
+        if (currentUser === null) {
+          return;
+        }
+
+        const targetCode = dom.raceTargetSeatSelect.value;
+        if (!targetCode || !seatsMap[targetCode]) {
+          showToast('Tidak ada kursi kosong tersisa untuk simulasi race condition.', 'warning');
+          return;
+        }
+
+        // If current user already holds a seat, release it first so both racers compete cleanly for targetCode
+        const currentHeld = getCurrentUserActiveSeat();
+        if (currentHeld !== null) {
+          SeatConcurrencyGuard.releaseSeat(currentHeld.code, 'RESET_FOR_RACE_DEMO');
+        }
+
+        dom.runRaceTestBtn.disabled = true;
+        SeatConcurrencyGuard.appendLog(
+          `--- MULAI SIMULASI REBUTAN KURSI ${targetCode} (Selisih 30ms) ---`,
+          'log-entry-lock'
+        );
+
+        const competitorActor =
+          currentUser.email === 'dimas.saputra@tsm.ac.id'
+            ? { name: 'Nathan Pratama', email: 'nathan.pratama@tsm.ac.id', plan: 'reguler' }
+            : { name: 'Dimas Saputra', email: 'dimas.saputra@tsm.ac.id', plan: 'reguler' };
+
+        // Request 1: Current User clicks at t = 0ms
+        const reqUserPromise = SeatConcurrencyGuard.bookSeat(targetCode, currentUser, {
+          commitDelayMs: 320,
+          silentToast: true
+        });
+
+        // Request 2: Competitor ("Dimas Saputra") clicks 30ms later while Request 1 holds Mutex/CAS window
+        const reqCompetitorPromise = new Promise((resolve) => {
+          window.setTimeout(async () => {
+            const res = await SeatConcurrencyGuard.bookSeat(targetCode, competitorActor, {
+              commitDelayMs: 320,
+              silentToast: true
+            });
+            resolve(res);
+          }, 30);
+        });
+
+        const [userResult, competitorResult] = await Promise.all([
+          reqUserPromise,
+          reqCompetitorPromise
+        ]);
+
+        dom.runRaceTestBtn.disabled = false;
+
+        if (userResult.ok && !competitorResult.ok) {
+          showToast(
+            `Simulasi Race Condition Sukses: ${currentUser.name} menang (${targetCode} v${userResult.seat.version}), permintaan ${competitorActor.name} ditolak!`,
+            'success'
+          );
+        } else if (competitorResult.ok && !userResult.ok) {
+          showToast(
+            `409 Conflict: Kursi ${targetCode} dimenangkan oleh ${competitorActor.name}!`,
+            'conflict'
+          );
+        }
+      }
+
+      /* =====================================================================
+       * 9. UI RENDERING PIPELINE
+       * ===================================================================== */
+      function renderNavbarAndPlan() {
+        const plan = getCurrentPlan();
+        if (currentUser !== null) {
+          dom.navUserName.textContent = currentUser.name;
+          dom.navUserEmail.textContent = currentUser.email;
+        }
+
+        const isPlus = plan.id === 'plus';
+        dom.navPlanBadgeText.textContent = plan.label;
+        dom.navPlanIcon.className = isPlus
+          ? 'bi bi-lightning-charge-fill text-primary'
+          : 'bi bi-award text-secondary';
+
+        dom.planCardBadge.textContent = isPlus
+          ? 'SEATWISE PLUS • AKTIF'
+          : 'PAKET REGULER • GRATIS';
+        dom.planCardBadge.style.backgroundColor = isPlus ? 'var(--cobalt-soft)' : 'var(--bg-subtle)';
+        dom.planCardBadge.style.color = isPlus ? 'var(--cobalt-primary)' : 'var(--ink-primary)';
+        dom.planCardDescription.textContent = plan.desc;
+
+        if (plan.showPromo) {
+          dom.canteenPromoBanner.classList.remove('d-none');
+        } else {
+          dom.canteenPromoBanner.classList.add('d-none');
+        }
+
+        dom.chooseRegulerBtn.disabled = !isPlus;
+        dom.chooseRegulerBtn.textContent = !isPlus ? 'Paket Aktif Saat Ini' : 'Beralih ke Reguler';
+
+        dom.choosePlusBtn.disabled = isPlus;
+        dom.choosePlusBtn.innerHTML = isPlus
+          ? '<i class="bi bi-check-circle-fill me-1"></i>SeatWise Plus Aktif'
+          : '<i class="bi bi-lightning-charge-fill me-1"></i>Aktifkan SeatWise Plus';
+      }
+
+      function renderSeatGrid() {
+        const plan = getCurrentPlan();
+        const allCodes = Object.keys(seatsMap);
+        let availableCount = 0;
+        let outletAvailableCount = 0;
+
+        for (let i = 0; i < allCodes.length; i += 1) {
+          const s = seatsMap[allCodes[i]];
+          if (s.status === 'available') {
+            availableCount += 1;
+            if (s.hasOutlet) {
+              outletAvailableCount += 1;
+            }
+          }
+        }
+
+        dom.availableCounterBadge.textContent = `${availableCount} / 42 Kosong`;
+        dom.filterAvailableBtn.textContent = `Kosong (${availableCount})`;
+        dom.filterOutletBtn.textContent = `Ada Stopkontak (${outletAvailableCount} kosong)`;
+
+        const fragment = document.createDocumentFragment();
+
+        for (let r = 0; r < ROOM_CONFIG.rows.length; r += 1) {
+          const rowChar = ROOM_CONFIG.rows[r];
+          const rowEl = document.createElement('div');
+          rowEl.className = 'matrix-seat-row';
+
+          // Left Row Label + Zona AC Marker on C & D
+          const rowLabel = document.createElement('div');
+          rowLabel.className = 'row-label-cell';
+          rowLabel.innerHTML = `<span>${rowChar}</span>`;
+          if (ROOM_CONFIG.acRows.includes(rowChar)) {
+            rowLabel.innerHTML += '<span class="ac-zone-pill"><i class="bi bi-snow"></i> Zona AC</span>';
+          }
+          rowEl.appendChild(rowLabel);
+
+          for (let c = 0; c < ROOM_CONFIG.cols.length; c += 1) {
+            const colNum = ROOM_CONFIG.cols[c];
+            const code = `${rowChar}${colNum}`;
+            const seat = seatsMap[code];
+
+            const isOwnedByMe =
+              currentUser !== null &&
+              (seat.status === 'booked' || seat.status === 'occupied') &&
+              seat.occupantEmail === currentUser.email;
+
+            const isRowALocked =
+              seat.isFrontPriority &&
+              !plan.allowPriorityRow &&
+              seat.status === 'available';
+
+            const isInFlight = SeatConcurrencyGuard.isSeatInFlight(code);
+
+            const tileBtn = document.createElement('button');
+            tileBtn.type = 'button';
+            tileBtn.className = 'seat-card-btn';
+            tileBtn.dataset.seatCode = code;
+
+            // Determine visual state class, badge text, and occupant label
+            let statusBadgeText = 'KOSONG';
+            let occupantLabelText = 'Tersedia';
+
+            if (isInFlight) {
+              tileBtn.classList.add('status-verifying');
+              statusBadgeText = 'LOCK...';
+              occupantLabelText = 'Verifikasi CAS';
+            } else if (isOwnedByMe && seat.status === 'booked') {
+              tileBtn.classList.add('status-booked');
+              statusBadgeText = 'BOOKED';
+              occupantLabelText = seat.occupantName || currentUser.name;
+            } else if (isOwnedByMe && seat.status === 'occupied') {
+              tileBtn.classList.add('status-occupied-self');
+              statusBadgeText = 'TERISI';
+              occupantLabelText = seat.occupantName || currentUser.name;
+            } else if (seat.status === 'booked') {
+              tileBtn.classList.add('status-other-student');
+              statusBadgeText = 'BOOKED';
+              occupantLabelText = seat.occupantName || 'Mahasiswa';
+            } else if (seat.status === 'occupied') {
+              tileBtn.classList.add('status-other-student');
+              statusBadgeText = 'TERISI';
+              occupantLabelText = seat.occupantName || 'Mahasiswa';
+            } else if (isRowALocked) {
+              tileBtn.classList.add('status-locked-plus');
+              statusBadgeText = 'PLUS';
+              occupantLabelText = 'Baris Prioritas';
+            } else {
+              tileBtn.classList.add('status-available');
+              statusBadgeText = 'KOSONG';
+              occupantLabelText = 'Tersedia';
+            }
+
+            // Apply quick filter dimming
+            const passAvailable = activeFilter !== 'available' || seat.status === 'available';
+            const passOutlet = activeFilter !== 'outlet' || seat.hasOutlet;
+            if (!passAvailable || !passOutlet) {
+              tileBtn.classList.add('filtered-out');
+            }
+
+            // Top line: Seat Code + Outlet Icon
+            const topLine = document.createElement('div');
+            topLine.className = 'seat-top-line';
+
+            const codeSpan = document.createElement('span');
+            codeSpan.className = 'seat-code-text';
+            codeSpan.textContent = code;
+            topLine.appendChild(codeSpan);
+
+            if (seat.hasOutlet) {
+              const outletIcon = document.createElement('i');
+              outletIcon.className = 'bi bi-plug-fill seat-outlet-badge';
+              outletIcon.title = 'Colokan Listrik';
+              topLine.appendChild(outletIcon);
+            } else if (isRowALocked) {
+              const lockIcon = document.createElement('i');
+              lockIcon.className = 'bi bi-lock-fill';
+              lockIcon.style.fontSize = '0.64rem';
+              lockIcon.style.color = 'var(--cobalt-primary)';
+              topLine.appendChild(lockIcon);
+            }
+
+            // Middle line: Status Badge
+            const statusPill = document.createElement('span');
+            statusPill.className = 'seat-status-pill';
+            statusPill.textContent = statusBadgeText;
+
+            // Bottom line: Student Display Name + "Kamu" tag if owned by logged-in user
+            const bottomLine = document.createElement('div');
+            bottomLine.className = 'seat-occupant-line';
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'seat-occupant-name';
+            nameSpan.textContent = occupantLabelText;
+            nameSpan.title = occupantLabelText;
+            bottomLine.appendChild(nameSpan);
+
+            if (isOwnedByMe) {
+              const youBadge = document.createElement('span');
+              youBadge.className = 'seat-you-tag';
+              youBadge.textContent = 'Kamu';
+              bottomLine.appendChild(youBadge);
+            }
+
+            tileBtn.appendChild(topLine);
+            tileBtn.appendChild(statusPill);
+            tileBtn.appendChild(bottomLine);
+
+            tileBtn.addEventListener('click', () => handleSeatTileClick(code));
+            rowEl.appendChild(tileBtn);
+
+            // Insert Vertical Center Aisle after Column 3
+            if (colNum === ROOM_CONFIG.aisleAfterCol) {
+              const aisleCell = document.createElement('div');
+              aisleCell.className = 'aisle-spacer';
+              if (r === 2) {
+                const aisleText = document.createElement('span');
+                aisleText.className = 'aisle-vertical-label';
+                aisleText.textContent = 'LORONG';
+                aisleCell.appendChild(aisleText);
+              }
+              rowEl.appendChild(aisleCell);
+            }
+          }
+
+          fragment.appendChild(rowEl);
+        }
+
+        dom.seatGridContainer.innerHTML = '';
+        dom.seatGridContainer.appendChild(fragment);
+      }
+
+      function renderActiveReservationTicket() {
+        const mySeat = getCurrentUserActiveSeat();
+        const plan = getCurrentPlan();
+
+        if (mySeat === null) {
+          dom.emptyTicketState.classList.remove('d-none');
+          dom.populatedTicketState.classList.add('d-none');
+          dom.activeTicketHeader.style.backgroundColor = 'var(--bg-surface)';
+          dom.activeTicketStatusPill.textContent = 'BELUM ADA KURSI';
+          dom.activeTicketStatusPill.className = 'badge bg-secondary font-mono';
+          return;
+        }
+
+        dom.emptyTicketState.classList.add('d-none');
+        dom.populatedTicketState.classList.remove('d-none');
+
+        dom.ticketSeatCode.textContent = mySeat.code;
+        dom.ticketHolderName.textContent = `${mySeat.occupantName} (${currentUser.email})`;
+        dom.ticketSeatVersion.textContent = `v${mySeat.version}`;
+
+        // Facility badges
+        const badges = [];
+        if (mySeat.hasOutlet) {
+          badges.push('<span class="badge bg-light text-dark border"><i class="bi bi-plug-fill text-warning me-1"></i>Colokan</span>');
+        }
+        if (mySeat.isNearAC) {
+          badges.push('<span class="badge bg-light text-dark border"><i class="bi bi-snow text-primary me-1"></i>Zona AC</span>');
+        }
+        if (mySeat.isFrontPriority) {
+          badges.push('<span class="badge bg-light text-primary border border-primary">Baris Depan</span>');
+        }
+        dom.ticketFacilityBadges.innerHTML = badges.join('');
+
+        if (mySeat.status === 'booked') {
+          dom.activeTicketHeader.style.backgroundColor = 'var(--amber-bg)';
+          dom.activeTicketStatusPill.textContent = 'BOOKED • MENUNGGU CHECK-IN';
+          dom.activeTicketStatusPill.className = 'badge bg-warning text-dark font-mono';
+
+          dom.ticketTimerBox.classList.remove('d-none');
+          dom.ticketCheckedInBox.classList.add('d-none');
+          updateActiveTicketCountdownDisplay();
+
+          dom.checkInSeatBtn.classList.remove('d-none');
+          if (plan.allowExtend) {
+            dom.extendTimerBtn.classList.remove('d-none');
+            dom.extendTimerBtn.disabled = Boolean(mySeat.extendedOnce);
+            dom.extendTimerBtn.innerHTML = mySeat.extendedOnce
+              ? '<i class="bi bi-check2 me-1"></i>Perpanjangan +10 Menit Sudah Dipakai'
+              : '<i class="bi bi-clock-history me-1"></i>Perpanjang +10 Menit (SeatWise Plus)';
+          } else {
+            dom.extendTimerBtn.classList.add('d-none');
+          }
+        } else {
+          dom.activeTicketHeader.style.backgroundColor = 'var(--emerald-bg)';
+          dom.activeTicketStatusPill.textContent = 'TERISI • CHECKED-IN';
+          dom.activeTicketStatusPill.className = 'badge bg-success font-mono';
+
+          dom.ticketTimerBox.classList.add('d-none');
+          dom.ticketCheckedInBox.classList.remove('d-none');
+
+          dom.checkInSeatBtn.classList.add('d-none');
+          dom.extendTimerBtn.classList.add('d-none');
+        }
+      }
+
+      function renderRaceConditionTargetDropdown() {
+        const prevSelected = dom.raceTargetSeatSelect.value;
+        const availableCodes = Object.keys(seatsMap).filter(
+          (code) => seatsMap[code].status === 'available' && !seatsMap[code].isFrontPriority
+        );
+
+        dom.raceTargetSeatSelect.innerHTML = '';
+        for (let i = 0; i < availableCodes.length; i += 1) {
+          const code = availableCodes[i];
+          const opt = document.createElement('option');
+          opt.value = code;
+          opt.textContent = `Kursi ${code}`;
+          dom.raceTargetSeatSelect.appendChild(opt);
+        }
+
+        if (prevSelected && availableCodes.includes(prevSelected)) {
+          dom.raceTargetSeatSelect.value = prevSelected;
+        } else if (availableCodes.includes('C7')) {
+          dom.raceTargetSeatSelect.value = 'C7';
+        }
+      }
+
+      function renderAll() {
+        renderNavbarAndPlan();
+        renderSeatGrid();
+        renderActiveReservationTicket();
+        renderRaceConditionTargetDropdown();
+      }
+
+      /* =====================================================================
+       * 10. LOCAL RULE-BASED LIVE CHATBOT ("Asisten SeatWise")
+       * ===================================================================== */
+      function highlightSeatOnMap(seatCode) {
+        activeFilter = 'all';
+        dom.filterButtons.forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+        renderSeatGrid();
+
+        const tileEl = document.querySelector(`[data-seat-code="${seatCode}"]`);
+        if (tileEl !== null) {
+          tileEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          tileEl.classList.remove('seat-highlight-flash');
+          void tileEl.offsetWidth;
+          tileEl.classList.add('seat-highlight-flash');
+        }
+      }
+
+      function appendChatBubble(sender, text, actionableSeatCodes = []) {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${sender}`;
+
+        const textDiv = document.createElement('div');
+        textDiv.textContent = text;
+        bubble.appendChild(textDiv);
+
+        if (sender === 'bot' && actionableSeatCodes.length > 0) {
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'mt-1';
+
+          for (let i = 0; i < actionableSeatCodes.length; i += 1) {
+            const code = actionableSeatCodes[i];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chat-book-seat-btn';
+            btn.textContent = `Booking Kursi ${code}`;
+            btn.addEventListener('click', async () => {
+              highlightSeatOnMap(code);
+              await handleSeatTileClick(code);
+            });
+            btnGroup.appendChild(btn);
+          }
+
+          bubble.appendChild(btnGroup);
+        }
+
+        dom.chatMessagesBox.appendChild(bubble);
+        dom.chatMessagesBox.scrollTop = dom.chatMessagesBox.scrollHeight;
+      }
+
+      function buildChatbotReply(rawInput) {
+        const text = rawInput.trim();
+        const lower = text.toLowerCase();
+        const plan = getCurrentPlan();
+
+        const availableSeats = Object.keys(seatsMap)
+          .map((code) => seatsMap[code])
+          .filter((seat) => seat.status === 'available');
+
+        const accessibleSeats = availableSeats.filter(
+          (seat) => !seat.isFrontPriority || plan.allowPriorityRow
+        );
+
+        // 1. Direct booking command or specific seat query (e.g., "cup C7", "booking D1", "C7")
+        const seatMatch = text.toUpperCase().match(/\b([A-F][1-7])\b/);
+        if (seatMatch !== null) {
+          const targetCode = seatMatch[1];
+          const seat = seatsMap[targetCode];
+          const isBookingIntent =
+            lower.includes('cup') ||
+            lower.includes('booking') ||
+            lower.includes('pesan') ||
+            lower.includes('ambil');
+
+          if (seat.status === 'available') {
+            if (seat.isFrontPriority && !plan.allowPriorityRow) {
+              return {
+                text: `Kursi ${targetCode} berada di Baris A (Prioritas SeatWise Plus). Aktifkan paket SeatWise Plus untuk membukanya, atau pilih kursi kosong di Baris B–F.`,
+                seats: accessibleSeats.slice(0, 3).map((s) => s.code)
+              };
+            }
+
+            if (isBookingIntent && getCurrentUserActiveSeat() === null) {
+              window.setTimeout(() => {
+                highlightSeatOnMap(targetCode);
+                handleSeatTileClick(targetCode);
+              }, 120);
+              return {
+                text: `Siap! Memproses booking kursi ${targetCode} atas nama ${currentUser.name} melalui SeatConcurrencyGuard...`,
+                seats: []
+              };
+            }
+
+            const extras = [];
+            if (seat.hasOutlet) extras.push('ada colokan listrik');
+            if (seat.isNearAC) extras.push('berada di Zona AC');
+            const detailStr = extras.length > 0 ? ` (${extras.join(', ')})` : '';
+            return {
+              text: `Kursi ${targetCode} saat ini KOSONG${detailStr}. Klik tombol di bawah untuk langsung mengecupnya.`,
+              seats: [targetCode]
+            };
+          }
+
+          const holderLabel =
+            seat.occupantEmail === currentUser.email
+              ? 'Anda sendiri'
+              : seat.occupantName || 'mahasiswa lain';
+          const statusLabel = seat.status === 'booked' ? 'dibooking (menunggu check-in)' : 'sudah terisi';
+          return {
+            text: `Kursi ${targetCode} saat ini ${statusLabel} oleh ${holderLabel}. Berikut rekomendasi kursi kosong yang tersedia:`,
+            seats: accessibleSeats.slice(0, 3).map((s) => s.code)
+          };
+        }
+
+        // 2. Outlet / Power socket recommendation
+        if (
+          lower.includes('colokan') ||
+          lower.includes('stopkontak') ||
+          lower.includes('listrik') ||
+          lower.includes('charger')
+        ) {
+          const outletSeats = accessibleSeats.filter((s) => s.hasOutlet);
+          if (outletSeats.length === 0) {
+            return {
+              text: 'Semua kursi dengan colokan listrik (Kolom 1 & 7) di baris yang tersedia sedang penuh. Coba pilih kursi reguler berikut:',
+              seats: accessibleSeats.slice(0, 3).map((s) => s.code)
+            };
+          }
+          const picks = outletSeats.slice(0, 3);
+          return {
+            text: `Tersedia ${outletSeats.length} kursi kosong dengan colokan listrik di Kolom 1 & 7. Rekomendasi tercepat: ${picks.map((s) => s.code).join(', ')}.`,
+            seats: picks.map((s) => s.code)
+          };
+        }
+
+        // 3. AC Zone or Front/Back preference
+        if (lower.includes('ac') || lower.includes('dingin') || lower.includes('sejuk')) {
+          const acSeats = accessibleSeats.filter((s) => s.isNearAC);
+          if (acSeats.length === 0) {
+            return {
+              text: 'Kursi di Zona AC (Baris C & D) sedang penuh. Berikut alternatif kursi kosong lainnya:',
+              seats: accessibleSeats.slice(0, 3).map((s) => s.code)
+            };
+          }
+          const picks = acSeats.slice(0, 3);
+          return {
+            text: `Ada ${acSeats.length} kursi kosong di Zona AC (Baris C & D). Anda bisa langsung pilih salah satu di bawah:`,
+            seats: picks.map((s) => s.code)
+          };
+        }
+
+        // 4. Anti-bag-drop timer explanation
+        if (
+          lower.includes('nitip') ||
+          lower.includes('tas') ||
+          lower.includes('timer') ||
+          lower.includes('anti') ||
+          lower.includes('check-in') ||
+          lower.includes('checkin')
+        ) {
+          return {
+            text: `Sistem Anti-Nitip Tas: Setelah mengecup kursi, Anda wajib menekan "Saya Sudah Duduk (Check-in)" dalam ${plan.durationMinutes} menit (paket ${plan.label}). Jika tidak dikonfirmasi, kursi otomatis dilepas kembali menjadi KOSONG.`,
+            seats: []
+          };
+        }
+
+        // 5. Subscription B2C info
+        if (
+          lower.includes('plus') ||
+          lower.includes('paket') ||
+          lower.includes('langganan') ||
+          lower.includes('baris a')
+        ) {
+          return {
+            text: 'Paket Reguler (Gratis) memberi akses Baris B–F dengan timer check-in 10 menit. SeatWise Plus (Rp 19.000/bln simulasi) membuka Baris A depan papan tulis, timer 25 menit, perpanjangan +10 menit, dan bebas banner promo.',
+            seats: []
+          };
+        }
+
+        // 6. General availability check
+        if (
+          lower.includes('kosong') ||
+          lower.includes('sisa') ||
+          lower.includes('tersedia') ||
+          lower.includes('kursi')
+        ) {
+          const picks = accessibleSeats.slice(0, 3);
+          return {
+            text: `Saat ini tersedia ${availableSeats.length} dari 42 kursi kosong di Ruang B.302 (${accessibleSeats.length} dapat langsung Anda akses). Rekomendasi kursi kosong:`,
+            seats: picks.map((s) => s.code)
+          };
+        }
+
+        // 7. Default fallback response
+        return {
+          text: `Saya bisa membantu mengecek sisa kursi kosong (${availableSeats.length}/42), mencari kursi dekat colokan/AC, atau langsung mengecup kursi (contoh ketik: "cup C7").`,
+          seats: accessibleSeats.slice(0, 2).map((s) => s.code)
+        };
+      }
+
+      function submitChatQuery(rawQuery) {
+        const trimmed = rawQuery.trim();
+        if (trimmed.length === 0) {
+          return;
+        }
+        appendChatBubble('user', trimmed);
+        dom.chatTextInput.value = '';
+
+        const reply = buildChatbotReply(trimmed);
+        window.setTimeout(() => {
+          appendChatBubble('bot', reply.text, reply.seats || []);
+        }, 140);
+      }
+
+      /* =====================================================================
+       * 11. LOGIN & EVENT BINDINGS
+       * ===================================================================== */
+      function completeUserLogin(email, rawName) {
+        const cleanEmail = email.trim().toLowerCase();
+        const derivedName =
+          rawName && rawName.trim().length > 0
+            ? rawName.trim()
+            : deriveFullNameFromEmail(cleanEmail);
+
+        dom.closeLoginOverlayBtn.classList.add('d-none');
+        dom.loginOverlay.classList.add('hidden');
+        dom.chatMessagesBox.innerHTML = '';
+        const availCount = Object.keys(seatsMap).filter((c) => seatsMap[c].status === 'available').length;
+        appendChatBubble(
+          'bot',
+          `Halo ${derivedName}! Saat ini tersedia ${availCount} dari 42 kursi kosong di Ruang B.302. Pilih tombol cepat di bawah atau ketik perintah seperti "cup C7".`
+        );
+        renderAll();
+        showToast(`Sesi tab aktif: ${derivedName} (${cleanEmail})`, 'success');
+      }
+
+      function updateFirebaseSyncUiState() {
+        const isCloud = Boolean(firebaseSyncUrl);
+        if (isCloud) {
+          dom.navSyncStatusPill.classList.add('cloud-active');
+          dom.navSyncStatusLabel.textContent = 'Cloud RTDB + Multi-Tab';
+          dom.firebaseModalStatusBadge.textContent = 'Terhubung ke Firebase RTDB';
+          dom.firebaseModalStatusBadge.className = 'badge bg-primary font-mono';
+          dom.firebaseDbUrlInput.value = firebaseSyncUrl;
+          dom.disconnectFirebaseBtn.classList.remove('d-none');
+        } else {
+          dom.navSyncStatusPill.classList.remove('cloud-active');
+          dom.navSyncStatusLabel.textContent = 'Sync Multi-Tab Aktif';
+          dom.firebaseModalStatusBadge.textContent = 'Mode Lokal (Multi-Tab)';
+          dom.firebaseModalStatusBadge.className = 'badge bg-light text-dark border font-mono';
+          dom.disconnectFirebaseBtn.classList.add('d-none');
+        }
+      }
+
+      function bindAllEvents() {
+        // Campus Email Login Submit
+        dom.campusLoginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const emailVal = dom.loginEmailInput.value.trim().toLowerCase();
+          const nameVal = dom.loginNameInput.value;
+
+          const validAcId = /^[^\s@]+@[^\s@]+\.ac\.id$/.test(emailVal);
+          if (!validAcId) {
+            dom.loginEmailError.classList.remove('d-none');
+            return;
+          }
+          dom.loginEmailError.classList.add('d-none');
+          writeTabSessionToStorage({
+            email: emailVal,
+            name: nameVal.trim().length > 0 ? nameVal.trim() : deriveFullNameFromEmail(emailVal),
+            plan: 'reguler'
+          });
+          completeUserLogin(emailVal, nameVal);
+        });
+
+        // 1-Click Multi-User Demo Account Buttons
+        dom.quickDemoAccountButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            dom.loginEmailError.classList.add('d-none');
+            const demoName = btn.dataset.name;
+            const demoEmail = btn.dataset.email;
+            writeTabSessionToStorage({
+              email: demoEmail,
+              name: demoName,
+              plan: 'reguler'
+            });
+            completeUserLogin(demoEmail, demoName);
+          });
+        });
+
+        // Switch Account in Current Tab (Preserves other tabs & existing room seats)
+        dom.switchAccountBtn.addEventListener('click', () => {
+          dom.loginEmailError.classList.add('d-none');
+          dom.loginNameInput.value = '';
+          dom.loginEmailInput.value = '';
+          if (currentUser !== null) {
+            dom.closeLoginOverlayBtn.classList.remove('d-none');
+          }
+          dom.loginOverlay.classList.remove('hidden');
+        });
+
+        dom.closeLoginOverlayBtn.addEventListener('click', () => {
+          dom.loginOverlay.classList.add('hidden');
+        });
+
+        // Logout Current Tab Session
+        dom.logoutBtn.addEventListener('click', () => {
+          writeTabSessionToStorage(null);
+          dom.loginEmailInput.value = '';
+          dom.loginNameInput.value = '';
+          dom.closeLoginOverlayBtn.classList.add('d-none');
+          dom.loginOverlay.classList.remove('hidden');
+        });
+
+        // Reset All 42 Seats (Inline Confirmation Banner)
+        dom.resetClassroomToolbarBtn.addEventListener('click', () => {
+          dom.resetConfirmBanner.classList.remove('d-none');
+        });
+
+        dom.confirmResetClassBtn.addEventListener('click', () => {
+          dom.resetConfirmBanner.classList.add('d-none');
+          pendingMoveTargetCode = null;
+          dom.moveSeatPromptBox.classList.add('d-none');
+          SeatConcurrencyGuard.resetAllSeatsToEmpty();
+          showToast('Seluruh 42 kursi Ruang B.302 telah dikosongkan kembali (42/42 Kosong).', 'success');
+        });
+
+        dom.cancelResetClassBtn.addEventListener('click', () => {
+          dom.resetConfirmBanner.classList.add('d-none');
+        });
+
+        // Clear Shared Activity Log
+        dom.clearActivityLogBtn.addEventListener('click', () => {
+          try {
+            localStorage.removeItem(SHARED_LOG_STORAGE_KEY);
+          } catch (err) {
+            console.warn(err);
+          }
+          renderSharedActivityLogs();
+          broadcastSyncEvent('LOG_UPDATED');
+        });
+
+        // Optional Firebase RTDB Cloud Sync Controls
+        dom.connectFirebaseBtn.addEventListener('click', async () => {
+          const rawUrl = dom.firebaseDbUrlInput.value.trim();
+          if (!/^https:\/\/.+\.firebaseio\.com\/?$/i.test(rawUrl) && !/^https:\/\/.+\.firebasedatabase\.app\/?$/i.test(rawUrl)) {
+            showToast('Masukkan URL Firebase Realtime Database yang valid (berakhiran .firebaseio.com atau .firebasedatabase.app).', 'warning');
+            return;
+          }
+          firebaseSyncUrl = rawUrl.replace(/\/+$/, '');
+          localStorage.setItem(FIREBASE_URL_STORAGE_KEY, firebaseSyncUrl);
+          updateFirebaseSyncUiState();
+          await pullSeatsFromFirebaseCloud();
+          await pushSeatsToFirebaseCloud(seatsMap);
+
+          if (firebasePollInterval !== null) {
+            window.clearInterval(firebasePollInterval);
+          }
+          firebasePollInterval = window.setInterval(pullSeatsFromFirebaseCloud, 2000);
+          showToast('Cloud Sync Firebase RTDB terhubung! Status kursi kini tersinkronisasi lintas perangkat.', 'success');
+        });
+
+        dom.disconnectFirebaseBtn.addEventListener('click', () => {
+          firebaseSyncUrl = '';
+          localStorage.removeItem(FIREBASE_URL_STORAGE_KEY);
+          dom.firebaseDbUrlInput.value = '';
+          if (firebasePollInterval !== null) {
+            window.clearInterval(firebasePollInterval);
+            firebasePollInterval = null;
+          }
+          updateFirebaseSyncUiState();
+          showToast('Cloud Sync diputuskan. Kembali ke mode sinkronisasi Multi-Tab lokal.', 'default');
+        });
+
+        // Filter Pills
+        dom.filterButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeFilter = btn.dataset.filter;
+            dom.filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+            renderSeatGrid();
+          });
+        });
+
+        // Inline Move-Seat Prompt Buttons
+        dom.confirmMoveSeatBtn.addEventListener('click', handleConfirmMoveSeat);
+        dom.cancelMoveSeatBtn.addEventListener('click', () => {
+          pendingMoveTargetCode = null;
+          dom.moveSeatPromptBox.classList.add('d-none');
+        });
+
+        // Active Reservation Ticket Actions
+        dom.checkInSeatBtn.addEventListener('click', () => {
+          const mySeat = getCurrentUserActiveSeat();
+          if (mySeat !== null && SeatConcurrencyGuard.checkInSeat(mySeat.code, currentUser.email)) {
+            showToast(`Check-in berhasil! Kursi ${mySeat.code} sekarang berstatus TERISI.`, 'success');
+          }
+        });
+
+        dom.extendTimerBtn.addEventListener('click', () => {
+          const mySeat = getCurrentUserActiveSeat();
+          if (mySeat !== null && SeatConcurrencyGuard.extendSeatTimer(mySeat.code, currentUser.email, 10)) {
+            showToast(`Timer kursi ${mySeat.code} diperpanjang +10 menit (SeatWise Plus).`, 'success');
+          }
+        });
+
+        dom.simulateTimeoutBtn.addEventListener('click', () => {
+          const mySeat = getCurrentUserActiveSeat();
+          if (mySeat !== null && mySeat.status === 'booked') {
+            const diskMap = readSeatsFromStorage();
+            diskMap[mySeat.code].expiresAt = Date.now() - 1000;
+            writeSeatsToStorage(diskMap);
+            sweepExpiredReservations();
+          }
+        });
+
+        dom.cancelSeatBtn.addEventListener('click', () => {
+          const mySeat = getCurrentUserActiveSeat();
+          if (mySeat !== null) {
+            const code = mySeat.code;
+            SeatConcurrencyGuard.releaseSeat(code, 'USER_CANCELLED');
+            showToast(`Reservasi kursi ${code} dibatalkan.`, 'default');
+          }
+        });
+
+        // Race Condition Demo Tester Button
+        dom.runRaceTestBtn.addEventListener('click', runLiveRaceConditionSimulation);
+
+        // B2C Subscription Switcher
+        function switchPlan(newPlanId) {
+          if (currentUser === null || currentUser.plan === newPlanId) {
+            return;
+          }
+          currentUser.plan = newPlanId;
+          writeTabSessionToStorage(currentUser);
+
+          // Adjust active pending booking timer to match new plan duration
+          const mySeat = getCurrentUserActiveSeat();
+          if (mySeat !== null && mySeat.status === 'booked') {
+            const diskMap = readSeatsFromStorage();
+            diskMap[mySeat.code].expiresAt = Date.now() + PLANS[newPlanId].durationSeconds * 1000;
+            diskMap[mySeat.code].extendedOnce = false;
+            diskMap[mySeat.code].version += 1;
+            writeSeatsToStorage(diskMap);
+          }
+
+          renderAll();
+          const modalEl = document.getElementById('subscriptionModal');
+          const modalInst = bootstrap.Modal.getInstance(modalEl);
+          if (modalInst !== null) {
+            modalInst.hide();
+          }
+          showToast(
+            newPlanId === 'plus'
+              ? 'SeatWise Plus aktif! Baris A terbuka & timer menjadi 25 menit.'
+              : 'Beralih ke paket Reguler (Gratis).',
+            'success'
+          );
+        }
+
+        dom.chooseRegulerBtn.addEventListener('click', () => switchPlan('reguler'));
+        dom.choosePlusBtn.addEventListener('click', () => switchPlan('plus'));
+
+        // Live Chatbot Toggle & Input
+        dom.chatLauncherBtn.addEventListener('click', () => {
+          const isOpen = dom.chatPanel.classList.toggle('open');
+          dom.chatLauncherBtn.setAttribute('aria-expanded', String(isOpen));
+          if (isOpen) {
+            dom.chatTextInput.focus();
+          }
+        });
+
+        dom.closeChatBtn.addEventListener('click', () => {
+          dom.chatPanel.classList.remove('open');
+          dom.chatLauncherBtn.setAttribute('aria-expanded', 'false');
+        });
+
+        dom.chatPresetButtons.forEach((chip) => {
+          chip.addEventListener('click', () => submitChatQuery(chip.dataset.query));
+        });
+
+        dom.chatInputForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          submitChatQuery(dom.chatTextInput.value);
+        });
+
+        // Cross-Tab Real-Time Synchronization via BroadcastChannel + StorageEvent
+        if (syncChannel !== null) {
+          syncChannel.onmessage = (event) => {
+            const msg = event.data || {};
+            if (msg.type === 'SEATS_UPDATED') {
+              seatsMap = readSeatsFromStorage();
+              renderAll();
+            } else if (msg.type === 'LOG_UPDATED') {
+              renderSharedActivityLogs();
+            }
+          };
+        }
+
+        window.addEventListener('storage', (event) => {
+          if (event.key === SHARED_ROOM_STORAGE_KEY && event.newValue !== null) {
+            seatsMap = readSeatsFromStorage();
+            renderAll();
+          } else if (event.key === SHARED_LOG_STORAGE_KEY) {
+            renderSharedActivityLogs();
+          }
+        });
+      }
+
+      /* =====================================================================
+       * 12. BOOTSTRAP APPLICATION
+       * ===================================================================== */
+      function init() {
+        seatsMap = readSeatsFromStorage();
+        currentUser = readTabSessionFromStorage();
+        firebaseSyncUrl = localStorage.getItem(FIREBASE_URL_STORAGE_KEY) || '';
+
+        updateFirebaseSyncUiState();
+        renderSharedActivityLogs();
+
+        if (firebaseSyncUrl) {
+          pullSeatsFromFirebaseCloud();
+          firebasePollInterval = window.setInterval(pullSeatsFromFirebaseCloud, 2000);
+        }
+
+        if (currentUser === null) {
+          dom.loginOverlay.classList.remove('hidden');
+        } else {
+          dom.loginOverlay.classList.add('hidden');
+          const availCount = Object.keys(seatsMap).filter((c) => seatsMap[c].status === 'available').length;
+          appendChatBubble(
+            'bot',
+            `Halo ${currentUser.name}! Saat ini tersedia ${availCount} dari 42 kursi kosong di Ruang B.302. Pilih topik cepat di bawah atau ketik perintah seperti "cup C7".`
+          );
+        }
+
+        bindAllEvents();
+        sweepExpiredReservations();
+        startGlobalTimerTicker();
+        renderAll();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
