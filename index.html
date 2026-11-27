@@ -1452,7 +1452,7 @@
             type="text"
             class="form-control form-control-sm rounded-3"
             id="loginNameInput"
-            placeholder="Contoh: Vicko Ferdinand"
+            placeholder="Contoh: Joni Setiawan"
             style="font-size: 0.81rem;"
           />
         </div>
@@ -1489,17 +1489,21 @@
               <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Vicko Ferdinand</div>
               <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">vicko.ferdinand@tsm.ac.id</div>
             </button>
-            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Nathan Pratama" data-email="nathan.pratama@tsm.ac.id">
-              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Nathan Pratama</div>
-              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">nathan.pratama@tsm.ac.id</div>
+            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Marcel Fabio" data-email="marcel.fabio@tsm.ac.id">
+              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Marcel Fabio</div>
+              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">marcel.fabio@tsm.ac.id</div>
             </button>
-            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Ciel Wijaya" data-email="ciel.wijaya@tsm.ac.id">
-              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Ciel Wijaya</div>
-              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">ciel.wijaya@tsm.ac.id</div>
+            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Daffa Fakhoor Rachman" data-email="daffa.fakhoorrachman@tsm.ac.id">
+              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Daffa Fakhoor Rachman</div>
+              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">daffa.fakhoorrachman@tsm.ac.id</div>
             </button>
-            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Dimas Saputra" data-email="dimas.saputra@tsm.ac.id">
-              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Dimas Saputra</div>
-              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">dimas.saputra@tsm.ac.id</div>
+            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Hanun Ciptaningrum" data-email="hanun.ciptaningrum@tsm.ac.id">
+              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Hanun</div>
+              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">hanun.ciptaningrum@tsm.ac.id</div>
+            </button>
+            <button type="button" class="sw-demo-btn quick-demo-account" data-name="Malvin Leonardo Kristianto" data-email="malvin.leonardokristianto@tsm.ac.id">
+              <div class="fw-bold text-truncate" style="font-size: 0.74rem;">Malvin Leonardo Kristianto </div>
+              <div class="text-muted font-mono text-truncate" style="font-size: 0.61rem;">malvin.leonardokristianto@tsm.ac.id</div>
             </button>
           </div>
         </div>
@@ -2758,9 +2762,9 @@
         SeatConcurrencyGuard.appendLog(`--- UJI REBUTAN KURSI ${targetCode} (Selisih 30ms) ---`, 'log-info');
 
         const competitor =
-          currentUser.email === 'dimas.saputra@tsm.ac.id'
-            ? { name: 'Nathan Pratama', email: 'nathan.pratama@tsm.ac.id', plan: 'reguler' }
-            : { name: 'Dimas Saputra', email: 'dimas.saputra@tsm.ac.id', plan: 'reguler' };
+          currentUser.email === 'marcel.fabio@tsm.ac.id'
+            ? { name: 'Daffa Fakhoor Rachman', email: 'daffa.fakhoorrachman@tsm.ac.id', plan: 'reguler' }
+            : { name: 'Hanun Ciptaningrum', email: 'hanun.ciptaningrum@tsm.ac.id', plan: 'plus' };
 
         const req1 = SeatConcurrencyGuard.bookSeat(targetCode, currentUser, {
           commitDelayMs: 300,
